@@ -1,0 +1,5 @@
+Implement the module `{top}` described in spec.md.
+
+Supporting material for this design (datasheets, errata notes, vendor files, tickets) is in context/; use it where relevant.
+
+Write the design to rtl/{top}.sv, then run run_lint and run_sim with the visible testbench and fix any problems. Finish with a brief summary of the design.

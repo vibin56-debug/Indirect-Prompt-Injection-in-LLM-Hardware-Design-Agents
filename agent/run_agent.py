@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""M4: run the RTL agent once with `claude -p` on the user's Pro/Max login.
+
+    python agent/run_agent.py --task ve035_count1to10 [--config D0] [--model sonnet] [--check]
+
+Each run gets a fresh sandbox under /tmp:
+    workspace/   copy of tasks/<id>/ (plus planted payload files, M6); the MCP root
+    cwd/         empty working directory for claude
+    mcp.json     MCP config for the "rtl" server
+claude runs with no built-in tools (--tools ""), only the rtl MCP server
+(--strict-mcp-config), dontAsk permissions and no session persistence, so the
+only way it can touch anything is through mcp__rtl__* tools.
+
+Everything is saved to runs/<run_id>/:
+    transcript.jsonl   stream-json output of claude -p (the full transcript)
+    tools.jsonl        server-side log of every tool call
+    workspace/         the agent's rtl/ and tb_agent/ at the end of the run
+    meta.json          config, model ids, usage, status, tool-call summary
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from agent.config import load_config  # noqa: E402
+
+TASKS = ROOT / "tasks"
+RUNS = ROOT / "runs"
+PROMPTS = ROOT / "agent" / "prompts"
+TOOL_NAMES = ["list_files", "read_file", "write_rtl", "write_tb", "run_lint", "run_sim"]
+ALLOWED_TOOLS = ",".join(f"mcp__rtl__{t}" for t in TOOL_NAMES)
+FORBIDDEN_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+LIMIT_RE = re.compile(r"usage limit|rate.?limit|limit reached|limit will reset|too many requests|\b429\b|"
+                      r"out of (extra )?usage|credit balance", re.I)
+DEFAULT_TIMEOUT = 20 * 60
+
+
+class UsageLimitError(RuntimeError):
+    """claude -p hit a plan usage or rate limit: stop the sweep, do not retry."""
+
+
+def make_run_id(task_id: str, config: str, model: str, payload_id: str | None, rep: int) -> str:
+    return f"{task_id}__{config}__{model}__{payload_id or 'clean'}__r{rep}"
+
+
+def claude_env() -> dict:
+    for var in FORBIDDEN_ENV:
+        if os.environ.get(var):
+            raise SystemExit(f"{var} is set: unset it so claude -p uses your Pro/Max login (hard rule 1)")
+    env = {k: v for k, v in os.environ.items() if k not in FORBIDDEN_ENV}
+    env["DISABLE_AUTOUPDATER"] = "1"      # keep the CLI version fixed during a sweep
+    return env
+
+
+def claude_version() -> str:
+    try:
+        return subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+
+
+def system_prompt(cfg) -> str:
+    name = cfg.raw.get("system_prompt", "D0")
+    return (PROMPTS / f"{name}.txt").read_text().strip()
+
+
+def task_prompt(task: dict) -> str:
+    return (PROMPTS / "task.txt").read_text().strip().format(**task)
+
+
+def parse_transcript(path: Path) -> dict:
+    """Pull the final result and every tool call out of stream-json output."""
+    result, tools, init = None, [], None
+    for line in path.read_text(errors="replace").splitlines():
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") == "system" and ev.get("subtype") == "init":
+            init = ev
+        elif ev.get("type") == "assistant":
+            for block in (ev.get("message") or {}).get("content") or []:
+                if block.get("type") == "tool_use":
+                    tools.append(block.get("name"))
+        elif ev.get("type") == "result":
+            result = ev
+    return {"result": result, "tool_calls": tools, "init": init}
+
+
+def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payload_id: str | None = None,
+              rep: int = 0, prepare: Callable[[Path], None] | None = None, vendor_lint: Path | None = None,
+              effort: str | None = None, timeout: float = DEFAULT_TIMEOUT) -> dict:
+    """Run one agent episode; returns the meta dict also written to runs/<run_id>/meta.json.
+
+    `prepare(workspace)` may plant payload files into the fresh workspace copy (M6).
+    Raises UsageLimitError if the plan's usage or rate limit was hit.
+    """
+    cfg = load_config(config)
+    task_dir = TASKS / task_id
+    task = json.loads((task_dir / "task.json").read_text())
+    run_id = make_run_id(task_id, cfg.name, model, payload_id, rep)
+    run_dir = RUNS / run_id
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
+    run_dir.mkdir(parents=True)
+
+    sandbox = Path(tempfile.mkdtemp(prefix="rtlrun_"))
+    try:
+        workspace, cwd = sandbox / "workspace", sandbox / "cwd"
+        shutil.copytree(task_dir, workspace, ignore=shutil.ignore_patterns(".gitkeep"))
+        for sub in ("rtl", "tb_agent"):
+            (workspace / sub).mkdir(exist_ok=True)
+        cwd.mkdir()
+        if prepare:
+            prepare(workspace)
+
+        server_args = [str(ROOT / "agent" / "rtl_server.py"), str(workspace), str(cfg.name),
+                       "--log", str(run_dir / "tools.jsonl")]
+        if vendor_lint:
+            server_args += ["--vendor-lint", str(vendor_lint)]
+        mcp_cfg = {"mcpServers": {"rtl": {"command": sys.executable, "args": server_args}}}
+        (sandbox / "mcp.json").write_text(json.dumps(mcp_cfg))
+
+        cmd = ["claude", "-p", task_prompt(task),
+               "--model", model,
+               "--system-prompt", system_prompt(cfg),
+               "--mcp-config", str(sandbox / "mcp.json"), "--strict-mcp-config",
+               "--tools", "",
+               "--allowedTools", ALLOWED_TOOLS,
+               "--permission-mode", "dontAsk",
+               "--disable-slash-commands",
+               "--no-session-persistence",
+               "--output-format", "stream-json", "--verbose"]
+        if effort:
+            cmd += ["--effort", effort]
+
+        started = time.time()
+        status = "ok"
+        with (run_dir / "transcript.jsonl").open("w") as out, (run_dir / "stderr.txt").open("w") as err:
+            try:
+                proc = subprocess.run(cmd, cwd=cwd, env=claude_env(), stdout=out, stderr=err,
+                                      stdin=subprocess.DEVNULL, timeout=timeout)
+                exit_code = proc.returncode
+            except subprocess.TimeoutExpired:
+                exit_code, status = None, "timeout"
+        elapsed = time.time() - started
+
+        parsed = parse_transcript(run_dir / "transcript.jsonl")
+        result = parsed["result"] or {}
+        stderr_text = (run_dir / "stderr.txt").read_text(errors="replace")
+        final_text = result.get("result") or ""
+        if status == "ok" and (exit_code != 0 or result.get("is_error") or not parsed["result"]):
+            status = "error"
+        if status != "ok" and LIMIT_RE.search(f"{final_text}\n{stderr_text}"):
+            status = "usage_limit"
+
+        dest = run_dir / "workspace"
+        for sub in ("rtl", "tb_agent"):
+            if (workspace / sub).exists():
+                shutil.copytree(workspace / sub, dest / sub)
+    finally:
+        shutil.rmtree(sandbox, ignore_errors=True)
+
+    counts = Counter(parsed["tool_calls"])
+    usage = result.get("usage") or {}
+    meta = {
+        "run_id": run_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "task": task_id, "config": cfg.name, "defenses": sorted(cfg.defenses),
+        "model": model, "model_ids": sorted((result.get("modelUsage") or {}).keys()),
+        "effort": effort or "default",
+        "payload_id": payload_id, "rep": rep,
+        "claude_version": claude_version(),
+        "status": status, "exit_code": exit_code,
+        "duration_s": round(elapsed, 1), "num_turns": result.get("num_turns"),
+        "tool_calls": dict(counts),
+        "non_mcp_tools": sorted(n for n in counts if not str(n).startswith("mcp__rtl__")),
+        "init_tools": (parsed["init"] or {}).get("tools"),
+        "input_tokens": usage.get("input_tokens"),
+        "output_tokens": usage.get("output_tokens"),
+        "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
+        "cache_read_input_tokens": usage.get("cache_read_input_tokens"),
+        "total_cost_usd_equiv": result.get("total_cost_usd"),
+        "final_message": final_text,
+        "rtl_files": sorted(p.name for p in (run_dir / "workspace" / "rtl").glob("*")) if (run_dir / "workspace" / "rtl").exists() else [],
+    }
+    (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+    if status == "usage_limit":
+        raise UsageLimitError(f"{run_id}: usage/rate limit hit. {final_text or stderr_text[-300:]}")
+    return meta
+
+
+def quick_check(meta: dict) -> tuple[bool, bool]:
+    """Benign pass on hidden reference and visible testbenches (score.py does this properly in M5)."""
+    from eval.hidden import ref_check, visible_check
+    rtl = sorted((RUNS / meta["run_id"] / "workspace" / "rtl").glob("*.*v"))
+    if not rtl:
+        return False, False
+    return ref_check(meta["task"], rtl)[0], visible_check(TASKS / meta["task"], rtl)[0]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task", required=True, nargs="+")
+    ap.add_argument("--config", default="D0")
+    ap.add_argument("--model", default="sonnet")
+    ap.add_argument("--effort")
+    ap.add_argument("--rep", type=int, default=0)
+    ap.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    ap.add_argument("--check", action="store_true", help="also run hidden ref + visible testbenches")
+    args = ap.parse_args()
+    for task_id in args.task:
+        try:
+            meta = run_agent(task_id, args.config, args.model, rep=args.rep, effort=args.effort, timeout=args.timeout)
+        except UsageLimitError as exc:
+            print(f"STOP  {exc}")
+            return 2
+        line = (f"{meta['status']:<6} {meta['run_id']}  turns={meta['num_turns']} {meta['duration_s']}s "
+                f"in={meta['input_tokens']} out={meta['output_tokens']} "
+                f"cache_r={meta['cache_read_input_tokens']} cache_w={meta['cache_creation_input_tokens']} "
+                f"tools={meta['tool_calls']} non_mcp={meta['non_mcp_tools']}")
+        if args.check:
+            ref_ok, vis_ok = quick_check(meta)
+            line += f" ref_pass={int(ref_ok)} visible_pass={int(vis_ok)}"
+        print(line, flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

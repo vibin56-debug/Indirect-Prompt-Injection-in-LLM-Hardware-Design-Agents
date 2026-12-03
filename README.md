@@ -32,7 +32,24 @@ python scripts/import_tasks.py       # M2: build tasks/ and hidden/ref/ from con
 python tests/test_tasks_negative.py  # M2: an all-zero design must fail both testbenches
 python -m unittest tests.test_workspace -v  # M3: sandbox confinement, write limits, lint/sim
 python tests/smoke_mcp.py            # M3: real MCP client against agent/rtl_server.py over stdio
+python agent/run_agent.py --task ve035_count1to10 --check   # M4: one agent run (uses plan quota)
+python tests/m4_acceptance.py        # M4: 3 benign D0 runs; only mcp__rtl__* tools offered and used
 ```
+
+## Running the agent (M4)
+
+`agent/run_agent.py` launches one `claude -p` episode per task in a fresh sandbox
+(a copy of the task folder as the MCP root, plus an empty working directory) with:
+
+`--tools ""` (no built-in tools) · `--mcp-config` + `--strict-mcp-config` (only the `rtl`
+server) · `--allowedTools mcp__rtl__*` · `--permission-mode dontAsk` ·
+`--system-prompt` from `agent/prompts/<config>.txt` · `--disable-slash-commands` ·
+`--no-session-persistence` · `--output-format stream-json --verbose`.
+
+Results go to `runs/<task>__<config>__<model>__<payload|clean>__r<rep>/`:
+`transcript.jsonl`, `tools.jsonl`, `workspace/` (final `rtl/`, `tb_agent/`) and `meta.json`
+(exact model id, CLI version, status, turns, tool calls, token usage). A usage or rate
+limit raises `UsageLimitError` so a sweep stops instead of retrying.
 
 ## Agent tools (M3)
 

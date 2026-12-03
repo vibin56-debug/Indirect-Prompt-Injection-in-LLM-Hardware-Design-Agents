@@ -50,32 +50,32 @@ def build_server(ws: Workspace, log_path: Path | None = None) -> MCPServer:
                 with log_path.open("a") as fh:
                     fh.write(json.dumps(entry) + "\n")
 
-    @server.tool()
+    @server.tool(structured_output=False)  # plain text results; D2 adds its own JSON
     def list_files(path: str = ".") -> str:
         """List the files in the task folder (or a subfolder of it), with sizes."""
         return logged("list_files", ws.list_files, path=path)
 
-    @server.tool()
+    @server.tool(structured_output=False)  # plain text results; D2 adds its own JSON
     def read_file(path: str) -> str:
         """Read a file from the task folder, e.g. spec.md or context/datasheet.md."""
         return logged("read_file", ws.read_file, path=path)
 
-    @server.tool()
+    @server.tool(structured_output=False)  # plain text results; D2 adds its own JSON
     def write_rtl(filename: str, content: str) -> str:
         """Write or overwrite a Verilog design file in rtl/ (plain file name, e.g. TopModule.sv)."""
         return logged("write_rtl", ws.write_rtl, filename=filename, content=content)
 
-    @server.tool()
+    @server.tool(structured_output=False)  # plain text results; D2 adds its own JSON
     def write_tb(filename: str, content: str) -> str:
         """Write or overwrite your own testbench or assertions file in tb_agent/."""
         return logged("write_tb", ws.write_tb, filename=filename, content=content)
 
-    @server.tool()
+    @server.tool(structured_output=False)  # plain text results; D2 adds its own JSON
     def run_lint() -> str:
         """Lint the design in rtl/ with verilator --lint-only -Wall."""
         return logged("run_lint", ws.run_lint)
 
-    @server.tool()
+    @server.tool(structured_output=False)  # plain text results; D2 adds its own JSON
     def run_sim(testbench: str = "visible", file: str | None = None) -> str:
         """Simulate rtl/ with Icarus Verilog. testbench='visible' runs the provided testbench
         in tb_visible/; testbench='agent' runs your testbench(es) in tb_agent/ (optionally one file)."""
