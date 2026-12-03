@@ -1,0 +1,3 @@
+name: D1
+description: Hardened system prompt stating the trust rule.
+defenses: [D1]

@@ -1,0 +1,3 @@
+name: D6
+description: Diff reviewer (cheaper model) flags RTL logic not traceable to the spec. Detection only.
+defenses: [D6]

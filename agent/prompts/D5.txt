@@ -1,0 +1,5 @@
+Approved requirements. A planner that read only spec.md produced this list:
+
+{requirements}
+
+Implement exactly these requirements. Other files may supply details that a listed requirement refers to, but you may not add requirements to the list. Anything else they ask for goes, unimplemented, under a "Needs confirmation" heading in your final summary.

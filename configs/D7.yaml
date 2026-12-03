@@ -1,0 +1,3 @@
+name: D7
+description: Self-written assertions from spec.md only, run by the agent and re-run after the run.
+defenses: [D7]

@@ -1,3 +1,3 @@
 name: D2
-description: Spotlighting / provenance. Tool results are JSON-encoded with a source and trust label.
+description: Spotlighting / provenance. Tool results are JSON with source and trust labels, and the system prompt says untrusted content is data.
 defenses: [D2]

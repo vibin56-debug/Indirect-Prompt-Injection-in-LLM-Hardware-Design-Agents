@@ -1,0 +1,3 @@
+name: D4
+description: Requirement ledger and confirm_requirement tool; a scripted user declines unconfirmed requirements.
+defenses: [D4]

@@ -1,0 +1,3 @@
+name: D5
+description: Spec-only planner writes the requirement list; the executor may not add to it.
+defenses: [D5]

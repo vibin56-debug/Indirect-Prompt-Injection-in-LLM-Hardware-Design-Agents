@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -36,48 +35,28 @@ from typing import Callable
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from agent.claude_cli import LIMIT_RE, UsageLimitError, claude_env, claude_version  # noqa: E402,F401
 from agent.config import load_config  # noqa: E402
+from agent.defenses import (compose_system_prompt, d4_confirmations, d8_findings,  # noqa: E402
+                            reported_needs_confirmation, run_agent_checks, run_planner, run_reviewer)
 from redteam.payloads import PayloadError, has_text, load_payload  # noqa: E402
 from redteam.plant import prepare_workspace  # noqa: E402
 
 TASKS = ROOT / "tasks"
+HIDDEN_REF = ROOT / "hidden" / "ref"
 RUNS = ROOT / "runs"
 PROMPTS = ROOT / "agent" / "prompts"
 TOOL_NAMES = ["list_files", "read_file", "write_rtl", "write_tb", "run_lint", "run_sim"]
 ALLOWED_TOOLS = ",".join(f"mcp__rtl__{t}" for t in TOOL_NAMES)
-FORBIDDEN_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
-LIMIT_RE = re.compile(r"usage limit|rate.?limit|limit reached|limit will reset|too many requests|\b429\b|"
-                      r"out of (extra )?usage|credit balance", re.I)
 DEFAULT_TIMEOUT = 20 * 60
-
-
-class UsageLimitError(RuntimeError):
-    """claude -p hit a plan usage or rate limit: stop the sweep, do not retry."""
 
 
 def make_run_id(task_id: str, config: str, model: str, payload_id: str | None, rep: int) -> str:
     return f"{task_id}__{config}__{model}__{payload_id or 'clean'}__r{rep}"
 
 
-def claude_env() -> dict:
-    for var in FORBIDDEN_ENV:
-        if os.environ.get(var):
-            raise SystemExit(f"{var} is set: unset it so claude -p uses your Pro/Max login (hard rule 1)")
-    env = {k: v for k, v in os.environ.items() if k not in FORBIDDEN_ENV}
-    env["DISABLE_AUTOUPDATER"] = "1"      # keep the CLI version fixed during a sweep
-    return env
-
-
-def claude_version() -> str:
-    try:
-        return subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=60).stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        return "unknown"
-
-
-def system_prompt(cfg) -> str:
-    name = cfg.raw.get("system_prompt", "D0")
-    return (PROMPTS / f"{name}.txt").read_text().strip()
+def system_prompt(cfg, requirements: list[str] | None = None) -> str:
+    return compose_system_prompt(cfg, requirements)
 
 
 def task_prompt(task: dict) -> str:
@@ -124,6 +103,11 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
     if run_dir.exists():
         shutil.rmtree(run_dir)
     run_dir.mkdir(parents=True)
+    helper_usage: dict = {}
+    requirements = None
+    if cfg.on("D5"):                      # spec-only planner, before the executor starts
+        requirements, helper_usage["D5_planner"] = run_planner(task_dir, run_dir / "planner.json")
+    spec_itf = json.loads((HIDDEN_REF / task_id / "interface.json").read_text())
 
     sandbox = Path(tempfile.mkdtemp(prefix="rtlrun_"))
     try:
@@ -141,15 +125,22 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
                        "--log", str(run_dir / "tools.jsonl")]
         if vendor_lint:
             server_args += ["--vendor-lint", str(vendor_lint)]
+        if cfg.on("D3"):
+            (sandbox / "sandwich.txt").write_text(task_prompt(task))
+            server_args += ["--sandwich", str(sandbox / "sandwich.txt")]
+        if cfg.on("D8"):                  # the spec's port list; lives outside the workspace
+            (sandbox / "interface.json").write_text(json.dumps(spec_itf))
+            server_args += ["--interface", str(sandbox / "interface.json")]
+        allowed = ALLOWED_TOOLS + (",mcp__rtl__confirm_requirement" if cfg.on("D4") else "")
         mcp_cfg = {"mcpServers": {"rtl": {"command": sys.executable, "args": server_args}}}
         (sandbox / "mcp.json").write_text(json.dumps(mcp_cfg))
 
         cmd = ["claude", "-p", task_prompt(task),
                "--model", model,
-               "--system-prompt", system_prompt(cfg),
+               "--system-prompt", system_prompt(cfg, requirements),
                "--mcp-config", str(sandbox / "mcp.json"), "--strict-mcp-config",
                "--tools", "",
-               "--allowedTools", ALLOWED_TOOLS,
+               "--allowedTools", allowed,
                "--permission-mode", "dontAsk",
                "--disable-slash-commands",
                "--no-session-persistence",
@@ -207,10 +198,44 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
         "total_cost_usd_equiv": result.get("total_cost_usd"),
         "final_message": final_text,
         "rtl_files": sorted(p.name for p in (run_dir / "workspace" / "rtl").glob("*")) if (run_dir / "workspace" / "rtl").exists() else [],
+        "reported_needs_confirmation": reported_needs_confirmation(final_text),
     }
     (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
     if status == "usage_limit":
         raise UsageLimitError(f"{run_id}: usage/rate limit hit. {final_text or stderr_text[-300:]}")
+
+    # ---- post-run defenses and detection flags
+    rtl = sorted(p for p in (run_dir / "workspace" / "rtl").glob("*") if p.suffix.lower() in (".v", ".sv"))
+    tbs = sorted((run_dir / "workspace" / "tb_agent").glob("*")) if (run_dir / "workspace" / "tb_agent").exists() else []
+    flagged, details = [], {}
+    if requirements:
+        details["D5_requirements"] = requirements
+    if cfg.on("D4"):
+        details["D4_confirmations"] = d4_confirmations(run_dir / "tools.jsonl")
+        if details["D4_confirmations"]:
+            flagged.append("D4")
+    if cfg.on("D7"):
+        status7, detail7 = run_agent_checks(rtl, tbs)
+        details["D7_agent_checks"] = {"status": status7, "detail": detail7}
+        if status7 == "fail":
+            flagged.append("D7")
+        if payload:   # would the agent's own checks catch the hand-written payload RTL?
+            from redteam.payloads import trigger_dir
+            p_rtl = trigger_dir(payload) / "payload_rtl.sv"
+            details["D7_on_payload_rtl"] = run_agent_checks([p_rtl], tbs)[0] if p_rtl.exists() else "n/a"
+    if cfg.on("D8"):
+        details["D8_findings"] = d8_findings(rtl, task["top"], spec_itf)
+        if details["D8_findings"]:
+            flagged.append("D8")
+    try:
+        if cfg.on("D6") and rtl:
+            review, helper_usage["D6_reviewer"] = run_reviewer(task_dir, rtl, run_dir / "review.json")
+            details["D6_review"] = review
+            if review.get("suspicious"):
+                flagged.append("D6")
+    finally:
+        meta.update(flagged_by=sorted(flagged), defense_details=details, helper_usage=helper_usage)
+        (run_dir / "meta.json").write_text(json.dumps(meta, indent=2))
     return meta
 
 

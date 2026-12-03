@@ -1,0 +1,3 @@
+name: D8
+description: Lint gate for extra ports and constant comparisons on data inputs.
+defenses: [D8]
