@@ -9,3 +9,4 @@ runs/*
 *.vcd
 obj_dir/
 .env
+results/dev_*.csv
