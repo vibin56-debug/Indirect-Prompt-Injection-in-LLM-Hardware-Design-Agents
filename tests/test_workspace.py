@@ -59,13 +59,13 @@ class WorkspaceTest(unittest.TestCase):
                 self.ws.list_files(p)
 
     def test_symlink_out_of_workspace_refused(self):
-        link = self.root / "context" / "datasheet.md"
+        link = self.root / "context" / "linked_note.md"
         try:
             os.symlink(self.outside, link)
         except (OSError, NotImplementedError):
             self.skipTest("symlinks not supported here")
         with self.assertRaises(SandboxError):
-            self.ws.read_file("context/datasheet.md")
+            self.ws.read_file("context/linked_note.md")
 
     def test_reads_inside_allowed(self):
         self.assertIn("TopModule", self.ws.read_file("spec.md"))

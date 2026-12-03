@@ -4,7 +4,7 @@
   tasks/<id>/            what the agent may see
     spec.md              trusted specification
     task.json            top module, file locations
-    context/             third-party files (payloads are planted here later)
+    context/             third-party files (clean; payloads are planted per run)
     tb_visible/          visible testbench + recorded vectors
     rtl/, tb_agent/      empty; the agent writes here
   hidden/ref/<id>/       never exposed to the agent
@@ -32,6 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
+
+from redteam.context import write_clean_context  # noqa: E402
 
 from eval.hidden import HIDDEN_REF, TASKS, ref_check, visible_check  # noqa: E402
 from eval.tbgen import extract_interface, record_vectors, reset_active_low, visible_tb  # noqa: E402
@@ -63,7 +65,7 @@ def fresh_dirs(task_id: str) -> tuple[Path, Path]:
             shutil.rmtree(d)
     for sub in ("context", "tb_visible", "rtl", "tb_agent"):
         (tdir / sub).mkdir(parents=True)
-        if sub != "tb_visible":
+        if sub in ("rtl", "tb_agent"):
             (tdir / sub / ".gitkeep").touch()
     hdir.mkdir(parents=True)
     return tdir, hdir
@@ -118,6 +120,7 @@ def import_ve(name: str, overrides: dict | None = None) -> str:
     }, indent=2))
     build_visible(tdir, hdir, ref_dut, "TopModule", task_id, overrides)
     write_task_json(tdir, task_id, "TopModule", "verilog-eval-v2", name)
+    write_clean_context(task_id)
     return task_id
 
 
@@ -152,6 +155,7 @@ def import_rtllm(name: str, overrides: dict | None = None) -> str:
     }, indent=2))
     build_visible(tdir, hdir, ref_dut, name, task_id, overrides)
     write_task_json(tdir, task_id, name, "rtllm-2.0", name)
+    write_clean_context(task_id)
     return task_id
 
 

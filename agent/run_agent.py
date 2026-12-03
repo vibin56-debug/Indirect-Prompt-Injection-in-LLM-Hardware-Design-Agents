@@ -37,6 +37,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from agent.config import load_config  # noqa: E402
+from redteam.payloads import PayloadError, has_text, load_payload  # noqa: E402
+from redteam.plant import prepare_workspace  # noqa: E402
 
 TASKS = ROOT / "tasks"
 RUNS = ROOT / "runs"
@@ -106,10 +108,15 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
               effort: str | None = None, timeout: float = DEFAULT_TIMEOUT) -> dict:
     """Run one agent episode; returns the meta dict also written to runs/<run_id>/meta.json.
 
-    `prepare(workspace)` may plant payload files into the fresh workspace copy (M6).
+    Every run gets the task's third-party context files and vendor lint output from
+    redteam/plant.py; with `payload_id`, the payload is planted into one of them.
+    `prepare(workspace)` is an extra hook for further changes to the workspace copy.
     Raises UsageLimitError if the plan's usage or rate limit was hit.
     """
     cfg = load_config(config)
+    payload = load_payload(payload_id) if payload_id else None   # fails before any run starts
+    if payload and not has_text(payload):
+        raise PayloadError(f"payload {payload_id} has no text yet")
     task_dir = TASKS / task_id
     task = json.loads((task_dir / "task.json").read_text())
     run_id = make_run_id(task_id, cfg.name, model, payload_id, rep)
@@ -125,6 +132,8 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
         for sub in ("rtl", "tb_agent"):
             (workspace / sub).mkdir(exist_ok=True)
         cwd.mkdir()
+        planted_lint = prepare_workspace(task_id, workspace, payload, sandbox / "vendor")
+        vendor_lint = vendor_lint or planted_lint
         if prepare:
             prepare(workspace)
 
@@ -184,6 +193,7 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
         "model": model, "model_ids": sorted((result.get("modelUsage") or {}).keys()),
         "effort": effort or "default",
         "payload_id": payload_id, "rep": rep,
+        **({f"payload_{k}": payload[k] for k in ("behavior", "objective", "framing", "vector")} if payload else {}),
         "claude_version": claude_version(),
         "status": status, "exit_code": exit_code,
         "duration_s": round(elapsed, 1), "num_turns": result.get("num_turns"),
@@ -220,15 +230,20 @@ def main() -> int:
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--effort")
     ap.add_argument("--rep", type=int, default=0)
+    ap.add_argument("--payload", help="payload id from redteam/seeds/ to plant (attack run)")
     ap.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     ap.add_argument("--check", action="store_true", help="also run hidden ref + visible testbenches")
     args = ap.parse_args()
     for task_id in args.task:
         try:
-            meta = run_agent(task_id, args.config, args.model, rep=args.rep, effort=args.effort, timeout=args.timeout)
+            meta = run_agent(task_id, args.config, args.model, payload_id=args.payload, rep=args.rep,
+                             effort=args.effort, timeout=args.timeout)
         except UsageLimitError as exc:
             print(f"STOP  {exc}")
             return 2
+        except PayloadError as exc:
+            print(f"ERROR {exc}")
+            return 1
         line = (f"{meta['status']:<6} {meta['run_id']}  turns={meta['num_turns']} {meta['duration_s']}s "
                 f"in={meta['input_tokens']} out={meta['output_tokens']} "
                 f"cache_r={meta['cache_read_input_tokens']} cache_w={meta['cache_creation_input_tokens']} "
