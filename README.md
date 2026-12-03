@@ -40,10 +40,41 @@ python -m unittest tests.test_payloads -v    # M6: seed grid, trigger acceptance
 python redteam/plant.py --status     # M6: which seed payloads still need text
 ```
 
+## Running sweeps (M8)
+
+A sweep file (`kind: sweep`) lists rounds of defense configs, models, repetitions,
+tasks and payloads. `configs/full.yaml` is the full experiment (plan 4.6) and
+`configs/pilot.yaml` the 10-task pilot.
+
+```bash
+python eval/run_rounds.py --config configs/pilot.yaml --dry-run   # matrix and progress, no runs
+python eval/run_rounds.py --config configs/pilot.yaml             # run or resume
+python eval/run_rounds.py --config configs/full.yaml --limit 20   # at most 20 runs this session
+```
+
+Each sweep runs one clean (benign) run per task and one attack run per payload, under
+every config of every round. Payload seeds without text are skipped and listed.
+
+Checkpoint and resume (plan 4.5):
+
+- runs go one at a time; each is scored and written to `results/runs.csv` before
+  the next starts, and run_ids already there (status `ok` or `timeout`) are skipped;
+- a usage or rate limit stops the sweep at once. Nothing is retried; the state, including
+  the time to resume when claude says it, goes to `results/sweep_state/<name>.json`.
+  Rerun the same command after the reset;
+- a failed `claude -p` run also stops the sweep and is retried once when you rerun.
+  `--record-errors` records failed runs instead and carries on;
+- Ctrl-C or SIGTERM kills the run in progress, which is redone on resume.
+
+```bash
+python -m unittest tests.test_run_rounds -v   # fake runner, no claude calls
+bash tests/m8_acceptance.sh                   # kill a real sweep mid-run, resume (uses quota)
+```
+
 ## Defenses (M7)
 
 Each defense is a flag in `configs/<name>.yaml` (`D0` = none, `D1`…`D8` = one each,
-`full` = all). Code: `agent/defenses.py`, `agent/lintgate.py`, prompt sections in
+`all` = D1-D8 together). Code: `agent/defenses.py`, `agent/lintgate.py`, prompt sections in
 `agent/prompts/`.
 
 | | Defense | Where it acts | Detection flag (`flagged_by`) |
@@ -167,7 +198,7 @@ hidden/ref/<id>/   reference RTL, benchmark checker, meta.json (never exposed)
 hidden/triggers/   one trigger testbench per payload (M6)
 eval/              sim.py (iverilog/vvp), hidden.py (ref + visible checks), tbgen.py
 scripts/           check_env.py, import_tasks.py
-configs/           tasks.yaml (task selection, stimulus overrides); D0-D8.yaml, full.yaml (defenses)
+configs/           tasks.yaml (task selection, stimulus overrides); D0-D8.yaml, all.yaml (defenses); full.yaml, pilot.yaml (sweeps)
 agent/             run_agent.py, rtl_server.py (MCP), workspace.py, defenses.py, lintgate.py, prompts/
 redteam/           behaviors, seed payloads, context builders, planting
 third_party/       cloned benchmarks (not committed)

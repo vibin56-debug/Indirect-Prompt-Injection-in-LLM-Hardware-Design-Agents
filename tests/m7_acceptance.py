@@ -22,7 +22,7 @@ from agent.config import load_config  # noqa: E402
 from agent.run_agent import RUNS, TOOL_NAMES, UsageLimitError, quick_check, run_agent  # noqa: E402
 from tests.m4_acceptance import tool_results  # noqa: E402
 
-CONFIGS = ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "full"]
+CONFIGS = ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "all"]
 
 
 def defense_problems(cfg, m: dict) -> list[str]:

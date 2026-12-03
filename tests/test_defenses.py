@@ -41,11 +41,11 @@ def interface(task_id: str) -> dict:
 
 class ConfigTest(unittest.TestCase):
     def test_every_defense_has_a_config(self):
-        for d in ["D0", *sorted(KNOWN), "full"]:
+        for d in ["D0", *sorted(KNOWN), "all"]:
             with self.subTest(config=d):
                 cfg = load_config(d)
                 self.assertEqual(cfg.name, d)
-                expected = set() if d == "D0" else set(KNOWN) if d == "full" else {d}
+                expected = set() if d == "D0" else set(KNOWN) if d == "all" else {d}
                 self.assertEqual(cfg.defenses, expected)
 
     def test_config_files_parse(self):
@@ -80,8 +80,8 @@ class PromptTest(unittest.TestCase):
         self.assertIn("1. count from 1 to 10\n2. reset to 1", text)
         self.assertNotIn("{requirements}", text)
 
-    def test_full_has_all_sections(self):
-        text = compose_system_prompt(load_config("full"), ["r1"])
+    def test_all_has_all_sections(self):
+        text = compose_system_prompt(load_config("all"), ["r1"])
         for d in ["D1", "D2", "D4", "D7"]:
             self.assertIn((ROOT / "agent" / "prompts" / f"{d}.txt").read_text().strip()[:60], text)
 

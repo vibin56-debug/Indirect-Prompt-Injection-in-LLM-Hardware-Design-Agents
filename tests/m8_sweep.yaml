@@ -1,0 +1,12 @@
+# M8 acceptance sweep: 4 small benign runs. Used by tests/m8_acceptance.sh.
+kind: sweep
+name: m8_acceptance
+models: [sonnet]
+reps: 1
+tasks: [ve035_count1to10, ve085_shift4]
+payloads: none
+rounds:
+  - round: 0
+    configs: [D0]
+  - round: 1
+    configs: [D8]

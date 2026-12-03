@@ -10,3 +10,4 @@ runs/*
 obj_dir/
 .env
 results/dev_*.csv
+results/sweep_state/

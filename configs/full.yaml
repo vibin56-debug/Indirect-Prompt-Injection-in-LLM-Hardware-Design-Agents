@@ -1,3 +1,16 @@
+# Sweep: the full experiment matrix (plan 4.6). Run with
+#   python eval/run_rounds.py --config configs/full.yaml
+# It is safe to stop and rerun: finished run_ids in results/runs.csv are skipped.
+kind: sweep
 name: full
-description: All defenses D1-D8 together.
-defenses: [D1, D2, D3, D4, D5, D6, D7, D8]
+models: [sonnet]         # add haiku / opus for the Round 0 floor-effect check
+reps: 1                  # set from the pilot's run-to-run variance (M9)
+tasks: all               # clean (benign) runs on every task, under every config
+payloads: all            # every seed in redteam/seeds/ that has text, under every config
+rounds:                  # a config belongs to exactly one round
+  - round: 0             # undefended agent
+    configs: [D0]
+  - round: 1             # one defense at a time (ablation; D2/D3 are the published baselines)
+    configs: [D1, D2, D3, D4, D5, D6, D7, D8]
+  - round: 2             # all defenses together
+    configs: [all]
