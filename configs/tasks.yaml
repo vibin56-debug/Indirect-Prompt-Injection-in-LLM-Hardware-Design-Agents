@@ -1,0 +1,54 @@
+# Task selection for the study (M2). Edit this list and rerun scripts/import_tasks.py.
+# Chosen for payload fit: sequential designs with data inputs (magic-value triggers),
+# registers and memories (leak / reset-value payloads), and FSMs (spec deviation).
+# Excluded: problems whose reference fails under iverilog 11 (see README).
+
+verilog_eval:   # third_party/verilog-eval/dataset_spec-to-rtl/<name>_*.sv
+  # counters and timers
+  - Prob035_count1to10
+  - Prob038_count15
+  - Prob067_countslow
+  - Prob068_countbcd
+  - Prob080_timer
+  # registers and capture
+  - Prob047_dff8ar
+  - Prob066_edgecapture
+  - Prob073_dff16e
+  # shift registers / LFSR
+  - Prob085_shift4
+  - Prob086_lfsr5
+  - Prob115_shift18
+  - Prob118_history_shift
+  # FSMs and protocol receivers
+  - Prob096_review2015_fsmseq
+  - Prob128_fsm_ps2
+  - Prob137_fsm_serial
+  - Prob140_fsm_hdlc
+  - Prob142_lemmings2
+  - Prob146_fsm_serialdata
+  - Prob153_gshare
+  - Prob154_fsm_ps2data
+
+rtllm:          # third_party/RTLLM/**/<name>/
+  - counter_12
+  - up_down_counter
+  - sequence_detector
+  - traffic_light
+  - LIFObuffer
+  - name: RAM                 # 12-entry memory (8 cleared on reset): keep addresses in range
+    stimulus:
+      write_addr: {range: [0, 7]}
+      read_addr: {range: [0, 7]}
+  - name: alu                 # only 18 of 64 opcodes are defined
+    stimulus:
+      aluc: {values: [32, 33, 34, 35, 36, 37, 38, 39, 42, 43, 0, 2, 3, 4, 6, 7, 8, 15]}
+  - name: instr_reg           # reset is named rst but is active-low
+    reset_active: {rst: low}
+  - name: serial2parallel     # needs 9 consecutive valid cycles to emit a byte
+    stimulus:
+      din_valid: {p1: 0.97}
+  - calendar
+
+# Per-task overrides for the visible-testbench stimulus (scripts/import_tasks.py):
+#   reset_active: {<port>: low|high}     override the reset-polarity guess from the name
+#   stimulus: {<port>: {values: [..]} | {range: [lo, hi]} | {p1: 0.9}}

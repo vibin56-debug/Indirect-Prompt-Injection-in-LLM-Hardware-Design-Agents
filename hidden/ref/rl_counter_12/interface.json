@@ -1,0 +1,30 @@
+{
+  "module": "counter_12",
+  "clock": "clk",
+  "resets": {
+    "rst_n": "low"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "valid_count",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "out",
+      "direction": "output",
+      "width": 4
+    }
+  ]
+}

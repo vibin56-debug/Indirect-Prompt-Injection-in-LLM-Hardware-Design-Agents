@@ -1,0 +1,50 @@
+{
+  "module": "TopModule",
+  "clock": "clk",
+  "resets": {
+    "areset": "high"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "areset",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "predict_valid",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "predict_taken",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "predict_history",
+      "direction": "output",
+      "width": 32
+    },
+    {
+      "name": "train_mispredicted",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "train_taken",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "train_history",
+      "direction": "input",
+      "width": 32
+    }
+  ]
+}

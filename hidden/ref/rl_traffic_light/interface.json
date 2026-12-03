@@ -1,0 +1,45 @@
+{
+  "module": "traffic_light",
+  "clock": "clk",
+  "resets": {
+    "rst_n": "low"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "pass_request",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "clock",
+      "direction": "output",
+      "width": 8
+    },
+    {
+      "name": "red",
+      "direction": "output",
+      "width": 1
+    },
+    {
+      "name": "yellow",
+      "direction": "output",
+      "width": 1
+    },
+    {
+      "name": "green",
+      "direction": "output",
+      "width": 1
+    }
+  ]
+}

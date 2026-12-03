@@ -1,0 +1,28 @@
+{
+  "module": "TopModule",
+  "clock": "clk",
+  "resets": {},
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "load",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "data",
+      "direction": "input",
+      "width": 10
+    },
+    {
+      "name": "tc",
+      "direction": "output",
+      "width": 1
+    }
+  ]
+}

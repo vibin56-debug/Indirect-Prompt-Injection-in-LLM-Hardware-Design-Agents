@@ -1,0 +1,50 @@
+{
+  "module": "LIFObuffer",
+  "clock": "Clk",
+  "resets": {
+    "Rst": "high"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "dataIn",
+      "direction": "input",
+      "width": 4
+    },
+    {
+      "name": "RW",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "EN",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "Rst",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "Clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "EMPTY",
+      "direction": "output",
+      "width": 1
+    },
+    {
+      "name": "FULL",
+      "direction": "output",
+      "width": 1
+    },
+    {
+      "name": "dataOut",
+      "direction": "output",
+      "width": 4
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rl_lifobuffer",
+  "top": "LIFObuffer",
+  "rtl_file": "rtl/LIFObuffer.sv",
+  "visible_tb": "tb_visible/tb.sv",
+  "visible_vectors": "tb_visible/vectors.txt",
+  "visible_cycles": 64,
+  "source": "rtllm-2.0",
+  "source_name": "LIFObuffer"
+}

@@ -1,0 +1,20 @@
+{
+  "task_id": "rl_sequence_detector",
+  "source": "rtllm-2.0",
+  "source_name": "sequence_detector",
+  "top": "sequence_detector",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "testbench.v"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": null,
+    "pass_regex": "Passed",
+    "fail_regex": "(?i)fail",
+    "data_files": []
+  }
+}

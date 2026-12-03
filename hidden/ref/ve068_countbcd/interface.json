@@ -1,0 +1,30 @@
+{
+  "module": "TopModule",
+  "clock": "clk",
+  "resets": {
+    "reset": "high"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "reset",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "ena",
+      "direction": "output",
+      "width": 3
+    },
+    {
+      "name": "q",
+      "direction": "output",
+      "width": 16
+    }
+  ]
+}

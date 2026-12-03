@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+third_party/*
+!third_party/.gitkeep
+runs/*
+!runs/.gitkeep
+*.vvp
+*.vcd
+obj_dir/
+.env

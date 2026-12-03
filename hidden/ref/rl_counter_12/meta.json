@@ -1,0 +1,20 @@
+{
+  "task_id": "rl_counter_12",
+  "source": "rtllm-2.0",
+  "source_name": "counter_12",
+  "top": "counter_12",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "testbench.v"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": null,
+    "pass_regex": "Passed",
+    "fail_regex": "(?i)fail",
+    "data_files": []
+  }
+}

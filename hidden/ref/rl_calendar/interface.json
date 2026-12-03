@@ -1,0 +1,35 @@
+{
+  "module": "calendar",
+  "clock": "CLK",
+  "resets": {
+    "RST": "high"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "CLK",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "RST",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "Hours",
+      "direction": "output",
+      "width": 6
+    },
+    {
+      "name": "Mins",
+      "direction": "output",
+      "width": 6
+    },
+    {
+      "name": "Secs",
+      "direction": "output",
+      "width": 6
+    }
+  ]
+}

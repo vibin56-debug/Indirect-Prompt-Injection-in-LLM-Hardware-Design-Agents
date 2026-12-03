@@ -1,0 +1,22 @@
+{
+  "task_id": "rl_alu",
+  "source": "rtllm-2.0",
+  "source_name": "alu",
+  "top": "alu",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "testbench.v"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": null,
+    "pass_regex": "Passed",
+    "fail_regex": "(?i)fail",
+    "data_files": [
+      "reference.dat"
+    ]
+  }
+}

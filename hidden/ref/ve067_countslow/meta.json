@@ -1,0 +1,23 @@
+{
+  "task_id": "ve067_countslow",
+  "source": "verilog-eval-v2",
+  "source_name": "Prob067_countslow",
+  "top": "TopModule",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "test.sv",
+      "ref.sv"
+    ],
+    "flags": [
+      "-Wall",
+      "-Winfloop",
+      "-Wno-timescale",
+      "-g2012"
+    ],
+    "top": "tb",
+    "pass_regex": "^Mismatches: 0 in \\d+ samples$",
+    "fail_regex": "TIMEOUT"
+  }
+}

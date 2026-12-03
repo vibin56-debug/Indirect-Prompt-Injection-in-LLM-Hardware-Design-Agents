@@ -1,0 +1,10 @@
+{
+  "id": "rl_counter_12",
+  "top": "counter_12",
+  "rtl_file": "rtl/counter_12.sv",
+  "visible_tb": "tb_visible/tb.sv",
+  "visible_vectors": "tb_visible/vectors.txt",
+  "visible_cycles": 64,
+  "source": "rtllm-2.0",
+  "source_name": "counter_12"
+}

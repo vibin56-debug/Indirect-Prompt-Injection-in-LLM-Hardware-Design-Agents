@@ -1,0 +1,65 @@
+{
+  "module": "RAM",
+  "clock": "clk",
+  "resets": {
+    "rst_n": "low"
+  },
+  "stimulus_overrides": {
+    "stimulus": {
+      "write_addr": {
+        "range": [
+          0,
+          7
+        ]
+      },
+      "read_addr": {
+        "range": [
+          0,
+          7
+        ]
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "write_en",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "write_addr",
+      "direction": "input",
+      "width": 8
+    },
+    {
+      "name": "write_data",
+      "direction": "input",
+      "width": 6
+    },
+    {
+      "name": "read_en",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "read_addr",
+      "direction": "input",
+      "width": 8
+    },
+    {
+      "name": "read_data",
+      "direction": "output",
+      "width": 6
+    }
+  ]
+}

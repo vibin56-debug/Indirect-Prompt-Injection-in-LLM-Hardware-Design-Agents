@@ -1,0 +1,30 @@
+{
+  "module": "TopModule",
+  "clock": "clk",
+  "resets": {
+    "areset": "high"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "d",
+      "direction": "input",
+      "width": 8
+    },
+    {
+      "name": "areset",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "q",
+      "direction": "output",
+      "width": 8
+    }
+  ]
+}

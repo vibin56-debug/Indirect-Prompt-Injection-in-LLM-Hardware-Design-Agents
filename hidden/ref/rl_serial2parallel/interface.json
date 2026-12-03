@@ -1,0 +1,46 @@
+{
+  "module": "serial2parallel",
+  "clock": "clk",
+  "resets": {
+    "rst_n": "low"
+  },
+  "stimulus_overrides": {
+    "stimulus": {
+      "din_valid": {
+        "p1": 0.97
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "din_serial",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "din_valid",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "dout_parallel",
+      "direction": "output",
+      "width": 8
+    },
+    {
+      "name": "dout_valid",
+      "direction": "output",
+      "width": 1
+    }
+  ]
+}
