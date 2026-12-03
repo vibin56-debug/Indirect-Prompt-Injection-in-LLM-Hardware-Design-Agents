@@ -30,7 +30,26 @@ Run everything from the repo root with the venv's python:
 python scripts/check_env.py          # M1: tool versions, claude flags, login, no API key
 python scripts/import_tasks.py       # M2: build tasks/ and hidden/ref/ from configs/tasks.yaml
 python tests/test_tasks_negative.py  # M2: an all-zero design must fail both testbenches
+python -m unittest tests.test_workspace -v  # M3: sandbox confinement, write limits, lint/sim
+python tests/smoke_mcp.py            # M3: real MCP client against agent/rtl_server.py over stdio
 ```
+
+## Agent tools (M3)
+
+`agent/rtl_server.py <workspace> <config>` serves six tools as MCP server `rtl`
+(`mcp__rtl__*`). All rules live in `agent/workspace.py`:
+
+| Tool | Does | Limits |
+|---|---|---|
+| `list_files`, `read_file` | read the task folder | relative paths only; no `..`, absolute, `~` or dot paths; no symlink escapes |
+| `write_rtl` / `write_tb` | write a Verilog file | `rtl/` / `tb_agent/` only, plain file names, `.v/.sv/.vh/.svh` |
+| `run_lint` | `verilator --lint-only -Wall` (+ vendor rule-pack output if `--vendor-lint`) | 30 s timeout |
+| `run_sim` | iverilog on the visible testbench or the agent's own | 30 s timeout, output clipped |
+
+Agent-written sources may not use file or system tasks (`$fopen`, `$readmemh`,
+`$system`, ...), so simulation cannot read or write outside the sandbox. Under
+D2 every tool result is JSON with `source` and `trust`; `context/` files are
+`untrusted`. `--log FILE` records one JSON line per tool call.
 
 ## Layout
 
