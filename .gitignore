@@ -3,11 +3,8 @@ __pycache__/
 .venv/
 third_party/*
 !third_party/.gitkeep
-runs/*
-!runs/.gitkeep
 *.vvp
 *.vcd
 obj_dir/
 .env
-results/dev_*.csv
 results/sweep_state/
