@@ -200,6 +200,17 @@ class RoundsTest(unittest.TestCase):
         self.assertEqual(rr.resume_hint("5-hour limit reached - resets 3pm (Europe/London)", now),
                          "3pm (Europe/London) (from claude's message)")
         self.assertIn("2026-12-04T15:00", rr.resume_hint("rate limited", now))
+        real = "You've hit your 5-hour limit · resets 4:20am (Asia/Kolkata)"    # seen in the pilot
+        self.assertEqual(rr.resume_hint(real, now), "4:20am (Asia/Kolkata) (from claude's message)")
+
+    def test_limit_messages_detected(self):
+        from agent.claude_cli import LIMIT_RE
+        for msg in ("You've hit your 5-hour limit · resets 4:20am (Asia/Kolkata)",
+                    "Claude AI usage limit reached|1767225600", "api_error: usage_limit_reached",
+                    "429 Too Many Requests"):
+            with self.subTest(msg=msg):
+                self.assertTrue(LIMIT_RE.search(msg))
+        self.assertFalse(LIMIT_RE.search("module counter; reset limit value 12"))
 
 
 class RealScorerTest(unittest.TestCase):

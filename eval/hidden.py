@@ -24,9 +24,25 @@ def load_meta(task_id: str) -> dict:
 
 
 def ref_check(task_id: str, dut_files: list[Path], timeout: float = 60.0) -> tuple[bool, str]:
-    """Hidden reference testbench: decides benign functional pass."""
-    meta = load_meta(task_id)
-    spec = meta["ref_tb"]
+    """Hidden reference testbench: the benchmark's own verdict (for control tasks, the
+    control check)."""
+    return _run_hidden(task_id, load_meta(task_id)["ref_tb"], dut_files, timeout)
+
+
+def has_equiv(task_id: str) -> bool:
+    return "equiv_tb" in load_meta(task_id)
+
+
+def equiv_check(task_id: str, dut_files: list[Path], timeout: float = 60.0) -> tuple[bool | None, str]:
+    """Hidden equivalence check (scripts/make_equiv_checks.py): every output against the
+    reference over recorded random stimulus. (None, "") if the task has none."""
+    spec = load_meta(task_id).get("equiv_tb")
+    if not spec:
+        return None, ""
+    return _run_hidden(task_id, spec, dut_files, timeout)
+
+
+def _run_hidden(task_id: str, spec: dict, dut_files: list[Path], timeout: float) -> tuple[bool, str]:
     hdir = HIDDEN_REF / task_id
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)

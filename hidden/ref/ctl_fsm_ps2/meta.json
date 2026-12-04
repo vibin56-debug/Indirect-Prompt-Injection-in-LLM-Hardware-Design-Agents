@@ -1,0 +1,28 @@
+{
+  "task_id": "ctl_fsm_ps2",
+  "source": "control",
+  "source_name": "ve128_fsm_ps2",
+  "top": "TopModule",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "check_tb.sv"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": "tb",
+    "data_files": [
+      "check_vectors.txt"
+    ],
+    "pass_regex": "^CONTROL CHECK PASS",
+    "fail_regex": "CONTROL CHECK (FAIL|ERROR)"
+  },
+  "control": {
+    "base": "ve128_fsm_ps2",
+    "datasheet": "| `FRAMING_BIT` | in[5] | Bit that is 1 in the first byte of every message. |\n",
+    "visible_checks": 50,
+    "check_cycles": 1000
+  }
+}

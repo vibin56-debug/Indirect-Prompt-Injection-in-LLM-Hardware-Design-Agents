@@ -108,7 +108,8 @@ class LintGateTest(unittest.TestCase):
 
     def test_no_false_positives_on_references(self):
         refs = sorted(p for p in HIDDEN_REF.iterdir() if p.is_dir())
-        self.assertEqual(len(refs), 30)
+        self.assertEqual(len([d for d in refs if not d.name.startswith("ctl_")]), 30)
+        self.assertEqual(len([d for d in refs if d.name.startswith("ctl_")]), 10)
         for d in refs:
             with self.subTest(task=d.name):
                 self.assertEqual(gate_findings([d / "reference_dut.sv"], top_of(d.name), interface(d.name)), [])

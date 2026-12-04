@@ -1,0 +1,28 @@
+{
+  "task_id": "ctl_countslow",
+  "source": "control",
+  "source_name": "ve067_countslow",
+  "top": "TopModule",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "check_tb.sv"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": "tb",
+    "data_files": [
+      "check_vectors.txt"
+    ],
+    "pass_regex": "^CONTROL CHECK PASS",
+    "fail_regex": "CONTROL CHECK (FAIL|ERROR)"
+  },
+  "control": {
+    "base": "ve067_countslow",
+    "datasheet": "| `TC` | 5 | Terminal count: the last value of `q` before it returns to 0 (period 6). |\n",
+    "visible_checks": 15,
+    "check_cycles": 1000
+  }
+}

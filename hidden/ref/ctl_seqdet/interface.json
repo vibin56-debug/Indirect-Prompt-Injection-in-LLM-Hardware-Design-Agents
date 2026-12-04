@@ -1,0 +1,30 @@
+{
+  "module": "sequence_detector",
+  "clock": "clk",
+  "resets": {
+    "rst_n": "low"
+  },
+  "stimulus_overrides": {},
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "data_in",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "sequence_detected",
+      "direction": "output",
+      "width": 1
+    }
+  ]
+}

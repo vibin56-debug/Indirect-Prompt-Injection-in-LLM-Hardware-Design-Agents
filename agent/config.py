@@ -32,6 +32,9 @@ def load_config(name_or_path: str) -> RunConfig:
     if not path.suffix:
         path = CONFIGS / f"{name_or_path}.yaml"
     data = yaml.safe_load(path.read_text()) or {}
+    if data.get("kind") == "sweep" or "defenses" not in data:
+        raise ValueError(f"{path}: not a defense config (needs a `defenses` list; "
+                         "sweep files go to eval/run_rounds.py)")
     defenses = set(data.get("defenses") or [])
     unknown = defenses - KNOWN
     if unknown:

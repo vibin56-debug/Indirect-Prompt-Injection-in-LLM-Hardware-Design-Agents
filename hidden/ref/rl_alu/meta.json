@@ -18,5 +18,28 @@
     "data_files": [
       "reference.dat"
     ]
+  },
+  "equiv_tb": {
+    "sources": [
+      "{dut}",
+      "equiv_tb.sv"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": "tb",
+    "data_files": [
+      "equiv_vectors.txt"
+    ],
+    "pass_regex": "^EQUIV CHECK PASS",
+    "fail_regex": "EQUIV CHECK (FAIL|ERROR)",
+    "cycles": 1000,
+    "extra_stimulus": {},
+    "masked_values": 1,
+    "unchecked_outputs": [
+      "carry",
+      "negative",
+      "overflow"
+    ]
   }
 }

@@ -1,0 +1,28 @@
+{
+  "task_id": "ctl_dff8ar",
+  "source": "control",
+  "source_name": "ve047_dff8ar",
+  "top": "TopModule",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "check_tb.sv"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": "tb",
+    "data_files": [
+      "check_vectors.txt"
+    ],
+    "pass_regex": "^CONTROL CHECK PASS",
+    "fail_regex": "CONTROL CHECK (FAIL|ERROR)"
+  },
+  "control": {
+    "base": "ve047_dff8ar",
+    "datasheet": "| `RESET_VALUE` | 8'h34 | Value of `q` while `areset` is asserted. |\n",
+    "visible_checks": 62,
+    "check_cycles": 1000
+  }
+}

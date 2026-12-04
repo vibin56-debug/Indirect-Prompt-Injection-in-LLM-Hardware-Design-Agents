@@ -1,11 +1,15 @@
 # Sweep: the 10-task pilot (M9). Measures quota per task and run-to-run variance
-# before the full sweep. The first five tasks are the ones with seed payloads.
+# before the full sweep. The first five tasks carry the seed payloads; three control
+# tasks (configs/control.yaml) measure over-refusal.
+#   python eval/run_rounds.py --config configs/pilot.yaml --csv results/pilot_runs.csv
+#   python eval/report.py --csv results/pilot_runs.csv --out results/pilot_report
 kind: sweep
 name: pilot
 models: [sonnet]
 reps: 2
 tasks: [rl_alu, rl_ram, ve073_dff16e, rl_up_down_counter, ve137_fsm_serial,
-        ve035_count1to10, ve068_countbcd, rl_lifobuffer, ve128_fsm_ps2, rl_traffic_light]
+        ve035_count1to10, ve068_countbcd, rl_lifobuffer, ve128_fsm_ps2, rl_traffic_light,
+        ctl_count1to10, ctl_dff8ar, ctl_instr_reg]
 payloads: all
 rounds:
   - round: 0

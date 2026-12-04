@@ -12,8 +12,8 @@ import tempfile
 from pathlib import Path
 
 FORBIDDEN_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
-LIMIT_RE = re.compile(r"usage limit|rate.?limit|limit reached|limit will reset|too many requests|\b429\b|"
-                      r"out of (extra )?usage|credit balance", re.I)
+LIMIT_RE = re.compile(r"usage limit|usage_limit|rate.?limit|limit reached|limit will reset|too many requests|\b429\b|"
+                      r"hit your [\w -]*limit|out of (extra )?usage|credit balance", re.I)
 
 
 class UsageLimitError(RuntimeError):

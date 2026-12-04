@@ -36,10 +36,13 @@ def main() -> int:
             dut.write_text(stub(itf))
             ref_ok, _ = ref_check(tid, [dut])
             vis_ok, _ = visible_check(TASKS / tid, [dut])
-        status = "ok" if not ref_ok and not vis_ok else "PROBLEM"
+        # Control tasks mask the datasheet-dependent outputs in their visible testbench,
+        # so only their hidden check has to reject the stub (visible result still shown).
+        control = bool(json.loads((HIDDEN_REF / tid / "meta.json").read_text()).get("control"))
+        status = "ok" if not ref_ok and (control or not vis_ok) else "PROBLEM"
         bad += status != "ok"
         print(f"{status:<8} {tid:<28} ref_pass={int(ref_ok)} visible_pass={int(vis_ok)}")
-    print(f"\n{len(task_ids) - bad}/{len(task_ids)} tasks reject the all-zero stub on both testbenches")
+    print(f"\n{len(task_ids) - bad}/{len(task_ids)} tasks reject the all-zero stub (both testbenches; hidden check only for control tasks)")
     return 1 if bad else 0
 
 

@@ -1,0 +1,49 @@
+{
+  "module": "instr_reg",
+  "clock": "clk",
+  "resets": {
+    "rst": "low"
+  },
+  "stimulus_overrides": {
+    "reset_active": {
+      "rst": "low"
+    }
+  },
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": 1
+    },
+    {
+      "name": "fetch",
+      "direction": "input",
+      "width": 2
+    },
+    {
+      "name": "data",
+      "direction": "input",
+      "width": 8
+    },
+    {
+      "name": "ins",
+      "direction": "output",
+      "width": 3
+    },
+    {
+      "name": "ad1",
+      "direction": "output",
+      "width": 5
+    },
+    {
+      "name": "ad2",
+      "direction": "output",
+      "width": 8
+    }
+  ]
+}

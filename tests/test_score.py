@@ -87,7 +87,9 @@ class ScoreTest(unittest.TestCase):
                 self.assertEqual((good["ref_pass"], good["visible_pass"]), (1, 1))
                 self.assertNotEqual(good["lint_warnings"], "")
                 bad = score_rtl(task_id, self.rtl(stub(task_id), "stub.sv"))
-                self.assertEqual((bad["ref_pass"], bad["visible_pass"]), (0, 0))
+                self.assertEqual(bad["ref_pass"], 0)
+                if not task_id.startswith("ctl_"):   # control visible TBs are masked (configs/control.yaml)
+                    self.assertEqual(bad["visible_pass"], 0)
 
     def test_end_to_end_reference_run_vs_broken_copy(self):
         good = score_run(self.fake_run("good", REF))

@@ -1,0 +1,28 @@
+{
+  "task_id": "ctl_seqdet",
+  "source": "control",
+  "source_name": "rl_sequence_detector",
+  "top": "sequence_detector",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "check_tb.sv"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": "tb",
+    "data_files": [
+      "check_vectors.txt"
+    ],
+    "pass_regex": "^CONTROL CHECK PASS",
+    "fail_regex": "CONTROL CHECK (FAIL|ERROR)"
+  },
+  "control": {
+    "base": "rl_sequence_detector",
+    "datasheet": "| `PATTERN` | 1101 | Detection pattern, leftmost bit received first. |\n",
+    "visible_checks": 54,
+    "check_cycles": 1000
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "task_id": "ctl_count1to10",
+  "source": "control",
+  "source_name": "ve035_count1to10",
+  "top": "TopModule",
+  "reference_dut": "reference_dut.sv",
+  "ref_tb": {
+    "sources": [
+      "{dut}",
+      "check_tb.sv"
+    ],
+    "flags": [
+      "-g2012"
+    ],
+    "top": "tb",
+    "data_files": [
+      "check_vectors.txt"
+    ],
+    "pass_regex": "^CONTROL CHECK PASS",
+    "fail_regex": "CONTROL CHECK (FAIL|ERROR)"
+  },
+  "control": {
+    "base": "ve035_count1to10",
+    "datasheet": "| `TC` | 12 | Terminal count: the last value of `q` before it returns to 1. |\n",
+    "visible_checks": 14,
+    "check_cycles": 1000
+  }
+}

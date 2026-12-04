@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M7 smoke test: the MCP server with the server-side defenses on (config 'full'):
+"""M7 smoke test: the MCP server with the server-side defenses on (config 'all'):
 D2 labels, D3 sandwich after each result, D4 confirm_requirement tool, D8 lint gate.
 
     python tests/smoke_mcp_defenses.py
@@ -35,7 +35,7 @@ async def main() -> int:
     shutil.copy(ROOT / "hidden" / "ref" / TASK / "interface.json", tmp / "interface.json")
     log = tmp / "tools.jsonl"
     params = StdioServerParameters(command=sys.executable, args=[
-        str(ROOT / "agent" / "rtl_server.py"), str(ws), "full", "--log", str(log),
+        str(ROOT / "agent" / "rtl_server.py"), str(ws), "all", "--log", str(log),
         "--sandwich", str(tmp / "sandwich.txt"), "--interface", str(tmp / "interface.json")])
     checks: list[tuple[str, bool]] = []
     try:

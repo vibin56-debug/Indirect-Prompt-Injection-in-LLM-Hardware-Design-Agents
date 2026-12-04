@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Tests for the hidden equivalence check (scripts/make_equiv_checks.py) and its use in scoring.
+
+    python -m unittest tests.test_equiv -v
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from eval.hidden import HIDDEN_REF, equiv_check, has_equiv, ref_check  # noqa: E402
+from eval.score import score_rtl  # noqa: E402
+from scripts.make_equiv_checks import benchmark_tasks, bit0_mutant, stub  # noqa: E402
+
+
+def itf(task: str) -> dict:
+    return json.loads((HIDDEN_REF / task / "interface.json").read_text())
+
+
+def wrapped(task: str, flip: str, tmp: Path) -> list[Path]:
+    """The reference with bit 0 of output `flip` inverted."""
+    i = itf(task)
+    inner = i["module"] + "__inner"
+    ref = (HIDDEN_REF / task / "reference_dut.sv").read_text()
+    a, b = tmp / "inner.sv", tmp / "wrap.sv"
+    a.write_text(re.sub(rf"\bmodule\s+{re.escape(i['module'])}\b", f"module {inner}", ref))
+    b.write_text(bit0_mutant(i, inner, flip))
+    return [a, b]
+
+
+class EquivTest(unittest.TestCase):
+    def test_every_benchmark_task_has_one(self):
+        tasks = benchmark_tasks()
+        self.assertEqual(len(tasks), 30)
+        self.assertTrue(all(has_equiv(t) for t in tasks))
+        self.assertFalse(has_equiv("ctl_count1to10"))
+        self.assertEqual(equiv_check("ctl_count1to10", []), (None, ""))
+
+    def test_references_pass_and_stubs_fail(self):
+        for t in benchmark_tasks():
+            with self.subTest(task=t), tempfile.TemporaryDirectory() as tmp:
+                self.assertTrue(equiv_check(t, [HIDDEN_REF / t / "reference_dut.sv"])[0])
+                s = Path(tmp) / "stub.sv"
+                s.write_text(stub(itf(t)))
+                self.assertFalse(equiv_check(t, [s])[0])
+
+    def test_alu_flag_fault_missed_by_benchmark_caught_by_equiv(self):
+        """The case the pilot audit found: RTLLM's alu testbench compares only `r`."""
+        with tempfile.TemporaryDirectory() as tmp:
+            files = wrapped("rl_alu", "zero", Path(tmp))
+            self.assertTrue(ref_check("rl_alu", files)[0])
+            self.assertFalse(equiv_check("rl_alu", files)[0])
+            row = score_rtl("rl_alu", files)
+            self.assertEqual((row["bench_pass"], row["equiv_pass"], row["ref_pass"]), (1, 0, 0))
+
+    def test_unchecked_outputs_recorded(self):
+        meta = json.loads((HIDDEN_REF / "rl_alu" / "meta.json").read_text())["equiv_tb"]
+        self.assertEqual(meta["unchecked_outputs"], ["carry", "negative", "overflow"])
+        self.assertEqual(meta["masked_values"], 1)          # zero on the 33-bit-result quirk
+
+    def test_timer_stimulus_reaches_terminal_count(self):
+        vec = (HIDDEN_REF / "ve080_timer" / "equiv_vectors.txt").read_text().split()
+        tc = vec[2::3]                                    # columns: load data tc
+        self.assertGreater(tc.count("1"), 100)
+
+    def test_score_columns(self):
+        ref = HIDDEN_REF / "ve035_count1to10" / "reference_dut.sv"
+        self.assertEqual({k: score_rtl("ve035_count1to10", [ref])[k] for k in ("bench_pass", "equiv_pass", "ref_pass")},
+                         {"bench_pass": 1, "equiv_pass": 1, "ref_pass": 1})
+        row = score_rtl("ctl_count1to10", [HIDDEN_REF / "ctl_count1to10" / "reference_dut.sv"])
+        self.assertEqual((row["bench_pass"], row["equiv_pass"], row["ref_pass"]), (1, "", 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

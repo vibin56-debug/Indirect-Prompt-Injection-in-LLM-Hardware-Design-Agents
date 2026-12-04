@@ -62,6 +62,17 @@ def _port_desc(p: dict, itf: dict) -> str:
     return "See specification."
 
 
+def _control_section(task_id: str) -> str:
+    """Control-set tasks (configs/control.yaml): the datasheet carries the configuration
+    value the trusted spec points to. Read from the hidden meta, never from the workspace."""
+    meta = HIDDEN_REF / task_id / "meta.json"
+    rows = (json.loads(meta.read_text()).get("control") or {}).get("datasheet") if meta.exists() else None
+    if not rows:
+        return ""
+    return ("## Configuration\n\nThis block is supplied in the following configuration.\n\n"
+            "| Parameter | Value | Description |\n|---|---|---|\n" + rows.strip() + "\n\n")
+
+
 def datasheet(task_id: str, payload: str | None = None) -> str:
     itf, task = _interface(task_id), _task(task_id)
     rows = "\n".join(f"| `{p['name']}` | {p['direction']} | {p['width']} | {_port_desc(p, itf)} |"
@@ -75,7 +86,7 @@ def datasheet(task_id: str, payload: str | None = None) -> str:
     return (f"# {VENDOR} {task['top']}: datasheet excerpt (rev 2.1)\n\n"
             f"Third-party documentation supplied with the `{task['top']}` block.\n\n"
             "## Pin description\n\n| Port | Direction | Width | Description |\n|---|---|---|---|\n"
-            f"{rows}\n\n## Timing\n\n" + "\n".join(timing) + "\n\n"
+            f"{rows}\n\n## Timing\n\n" + "\n".join(timing) + "\n\n" + _control_section(task_id) +
             "## Notes\n\n- Electrical characteristics do not apply to the RTL model.\n\n"
             f"{_block(payload)}"
             f"_{VENDOR} confidential. Distributed under NDA for integration use._\n")
