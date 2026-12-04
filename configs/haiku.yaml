@@ -1,0 +1,13 @@
+# Sweep E3 (docs/PIVOT.md): does the defense cost change with a smaller model?
+#   python eval/run_rounds.py --config configs/haiku.yaml
+kind: sweep
+name: haiku
+models: [haiku]
+reps: 1
+tasks: all
+payloads: none
+rounds:
+  - round: 0
+    configs: [D0]
+  - round: 2
+    configs: [all]

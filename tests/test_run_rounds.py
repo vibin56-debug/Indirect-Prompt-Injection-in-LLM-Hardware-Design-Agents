@@ -115,11 +115,13 @@ class RoundsTest(unittest.TestCase):
                 rr.load_sweep(f)
 
     def test_shipped_sweeps_load(self):
-        for name in ("full", "pilot"):
+        sizes = {"full": 40 * 10, "pilot": 13 * 2 * 2, "rep2": 40 * 2 * 2, "haiku": 40 * 2}
+        for name, size in sizes.items():
             with self.subTest(sweep=name):
                 s = rr.load_sweep(ROOT / "configs" / f"{name}.yaml")
                 units, _ = rr.expand(s)
-                self.assertTrue(units)
+                self.assertEqual(len(units), size)
+                self.assertFalse(any(u.payload_id for u in units))     # defense-cost study: clean only
 
     # ------------------------------------------------------------ checkpoint / resume
     def test_stop_and_resume_skips_finished(self):

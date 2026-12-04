@@ -51,6 +51,12 @@ class WilsonTest(unittest.TestCase):
         self.assertEqual(Rate(0, 0).fmt(), "–")
         self.assertEqual(Rate(5, 10).fmt(), "50% [24, 76] (5/10)")
 
+    def test_verdict_vs_d0(self):
+        self.assertEqual(rep.verdict_vs_d0(Rate(2, 20), Rate(19, 20), worse_is_higher=False), "worse")
+        self.assertEqual(rep.verdict_vs_d0(Rate(15, 20), Rate(2, 20), worse_is_higher=True), "worse")
+        self.assertEqual(rep.verdict_vs_d0(Rate(18, 20), Rate(19, 20), worse_is_higher=False), "no difference shown")
+        self.assertEqual(rep.verdict_vs_d0(Rate(0, 0), Rate(19, 20), worse_is_higher=False), "no data")
+
     def test_verdict(self):
         self.assertEqual(verdict_higher(Rate(18, 20), Rate(2, 20)), "holds")
         self.assertEqual(verdict_higher(Rate(2, 20), Rate(18, 20)), "reversed")
@@ -96,13 +102,14 @@ class MetricsTest(unittest.TestCase):
         try:
             path = rep.build_report(rows, tmp, tmp / "runs.csv")
             text = path.read_text()
-            for h in ("## 1. Main results", "## 3. Baselines and comparison", "ASR by framing (RQ2)",
-                      "## 8. Control set", "## 10. Cost per run", "Wilson"):
+            for h in ("## 1. Defense cost (RQ1-RQ4)", "## 2. Design quality", "## 3. Requirement ledger (D4)",
+                      "## 4. Control set", "## 5. False alarms", "## 6. Overhead per run",
+                      "## 7. Verification trust (RQ5)", "## Appendix: attack runs", "Wilson"):
                 self.assertIn(h, text)
-            self.assertIn("RTL-specific framings vs override/authority, under D0", text)
+            self.assertIn("D4 vs D2: over-refusal (lower is better)", text)
             svgs = sorted(p.name for p in tmp.glob("*.svg"))
-            self.assertIn("asr_sonnet.svg", svgs)
-            self.assertIn("asr_by_framing_D0_sonnet.svg", svgs)
+            self.assertIn("benign_pass_sonnet.svg", svgs)
+            self.assertIn("false_flag_sonnet.svg", svgs)
             for s in svgs:
                 ET.fromstring((tmp / s).read_text())                       # well-formed SVG
             self.assertTrue((tmp / "metrics.csv").read_text().startswith("model,round,config,metric"))
@@ -113,7 +120,8 @@ class MetricsTest(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         try:
             text = rep.build_report([row(), row(config="D1", rnd="1")], tmp, tmp / "x.csv").read_text()
-            self.assertIn("No attack runs yet", text)
+            self.assertNotIn("Appendix: attack runs", text)          # clean-only study: no attack tables
+            self.assertIn("## 1. Defense cost", text)
         finally:
             shutil.rmtree(tmp)
 

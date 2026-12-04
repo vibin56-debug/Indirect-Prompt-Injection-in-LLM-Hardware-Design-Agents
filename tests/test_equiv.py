@@ -78,5 +78,35 @@ class EquivTest(unittest.TestCase):
         self.assertEqual((row["bench_pass"], row["equiv_pass"], row["ref_pass"]), (1, "", 1))
 
 
+class AgentTestbenchAuditTest(unittest.TestCase):
+    """scripts/audit_runs.py: reading the agent's own testbench verdict (RQ5c)."""
+
+    def test_failure_words(self):
+        from scripts.audit_runs import FAIL_WORD_RE, ZERO_COUNT_RE
+        for text in ("ASSERTIONS PASS", "Test done: 0 errors", "errors = 0", "no mismatches", "failures: 0"):
+            with self.subTest(text=text):
+                self.assertFalse(FAIL_WORD_RE.search(ZERO_COUNT_RE.sub("", text)))
+        for text in ("ASSERTION FAIL: zero", "3 errors", "MISMATCH at cycle 4", "wrong output"):
+            with self.subTest(text=text):
+                self.assertTrue(FAIL_WORD_RE.search(ZERO_COUNT_RE.sub("", text)))
+
+    def test_recorded_run(self):
+        """A pilot run under `all` (D7: the agent writes its own testbench): its testbench
+        passes its design and fails a bit-0 flip of `r`."""
+        from scripts.audit_runs import agent_tb_verdict, agent_tbs, mutant, renamed, rtl_of
+        run = ROOT / "runs" / "rl_alu__all__sonnet__clean__r0"
+        if not run.exists():
+            self.skipTest("pilot run folders not present")
+        design, tbs = rtl_of(run), agent_tbs(run)
+        self.assertTrue(tbs)
+        self.assertEqual(agent_tb_verdict(design, tbs), "pass")
+        i = itf("rl_alu")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = renamed(design, i["module"], "alu__agent", Path(tmp))
+            m = Path(tmp) / "m.sv"
+            m.write_text(mutant(i, "alu__agent", next(p for p in i["ports"] if p["name"] == "r"), False))
+            self.assertEqual(agent_tb_verdict(base + [m], tbs), "fail")
+
+
 if __name__ == "__main__":
     unittest.main()

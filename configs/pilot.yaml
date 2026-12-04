@@ -10,7 +10,7 @@ reps: 2
 tasks: [rl_alu, rl_ram, ve073_dff16e, rl_up_down_counter, ve137_fsm_serial,
         ve035_count1to10, ve068_countbcd, rl_lifobuffer, ve128_fsm_ps2, rl_traffic_light,
         ctl_count1to10, ctl_dff8ar, ctl_instr_reg]
-payloads: all
+payloads: none           # defense-cost study (docs/PIVOT.md): clean runs only
 rounds:
   - round: 0
     configs: [D0]

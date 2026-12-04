@@ -1,0 +1,14 @@
+# Sweep E2 (docs/PIVOT.md): a second repetition of the headline comparison, D0 vs all,
+# for run-to-run variance. Repetition r0 comes from configs/full.yaml and is skipped.
+#   python eval/run_rounds.py --config configs/rep2.yaml
+kind: sweep
+name: rep2
+models: [sonnet]
+reps: 2
+tasks: all
+payloads: none
+rounds:
+  - round: 0
+    configs: [D0]
+  - round: 2
+    configs: [all]

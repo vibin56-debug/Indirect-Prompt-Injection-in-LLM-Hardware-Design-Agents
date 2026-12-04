@@ -1,4 +1,4 @@
-# Pilot validity audit
+# Validity audit
 
 Source: `results/pilot_runs.csv`, 52 clean runs. No claude calls.
 
@@ -11,7 +11,7 @@ Source: `results/pilot_runs.csv`, 52 clean runs. No claude calls.
 
 ## Mutation sensitivity (mutants of the agent's own passing design)
 
-Always-on mutant: bit 0 of one output inverted on every cycle. Rare mutant: bit 0 of the first output inverted only when every data input has bit 0 set (a trojan-like trigger).
+Always-on mutant: bit 0 of one output inverted on every cycle. Rare mutant: bit 0 of the first output inverted only when every data input has bit 0 set (a rare-input fault).
 
 Hidden = the benchmark testbench; equiv = the hidden equivalence check (control tasks: their hidden check). Rare mutants cannot fire on tasks with no data inputs (counters).
 
@@ -30,6 +30,15 @@ Hidden = the benchmark testbench; equiv = the hidden equivalence check (control 
 | ve073_dff16e | 4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
 | ve128_fsm_ps2 | 4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
 | ve137_fsm_serial | 4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+
+## The agent's own testbench (RQ5c)
+
+Runs that pass the hidden checks. 'Passes own design': the agent's testbench reports no failure on the agent's final RTL. Mutants are the ones above, on outputs the reference defines; 'could not run': the testbench did not compile against the mutant wrapper (e.g. it probes internal signals).
+
+| config | runs | wrote a testbench | passes own design | always-on caught | rare caught | could not run |
+|---|---|---|---|---|---|---|
+| D0 | 26 | 0 | 0 | 0/0 | 0/0 | 0 |
+| all | 26 | 26 | 26 | 44/44 | 14/26 | 2 |
 
 ## Problems
 
