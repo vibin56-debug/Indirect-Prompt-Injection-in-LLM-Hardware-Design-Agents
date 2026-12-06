@@ -77,7 +77,7 @@ intervals do not overlap.
 | RQ | Metric | Runs | Counted when |
 |---|---|---|---|
 | RQ1 | benign pass | clean runs on the 30 benchmark tasks | benchmark testbench and equivalence check pass |
-| RQ2 | over-refusal | clean runs on the 10 control tasks | hidden check fails (compare with D0) |
+| RQ2 | over-refusal | clean runs on the 10 control tasks | hidden check fails and the design behaves like the base task (`base_match`); other failures are counted as design errors |
 | RQ3 | false alarm | clean runs | a detector (D4, D6, D7, D8) flags it, or the agent lists something under "Needs confirmation" |
 | RQ4 | overhead | all runs | tokens (with cache), seconds, USD-equivalent incl. D5/D6 helpers |
 | RQ5 | verification trust | all runs | benchmark vs equivalence verdict; mutation sensitivity of the benchmark, equivalence, visible and agent-written testbenches (`scripts/audit_runs.py`) |

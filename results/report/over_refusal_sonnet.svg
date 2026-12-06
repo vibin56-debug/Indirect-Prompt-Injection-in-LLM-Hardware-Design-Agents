@@ -35,14 +35,13 @@
 <line class="ci" x1="150.0" y1="96.0" x2="150.0" y2="106.0"/>
 <line class="ci" x1="255.5" y1="96.0" x2="255.5" y2="106.0"/>
 <text class="s" x="263.5" y="105.0">0%  n=10</text></g>
-<g class="row"><title>D2: 10% [2, 40] (1/10)</title>
+<g class="row"><title>D2: 0% [0, 28] (0/10)</title>
 <rect x="0" y="116.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="135.0" text-anchor="end">D2</text>
-<path class="bar" d="M150,123.0 H184.0 Q188.0,123.0 188.0,127.0 V135.0 Q188.0,139.0 184.0,139.0 H150 Z"/>
-<line class="ci" x1="156.8" y1="131.0" x2="303.6" y2="131.0"/>
-<line class="ci" x1="156.8" y1="126.0" x2="156.8" y2="136.0"/>
-<line class="ci" x1="303.6" y1="126.0" x2="303.6" y2="136.0"/>
-<text class="s" x="311.6" y="135.0">10%  n=10</text></g>
+<line class="ci" x1="150.0" y1="131.0" x2="255.5" y2="131.0"/>
+<line class="ci" x1="150.0" y1="126.0" x2="150.0" y2="136.0"/>
+<line class="ci" x1="255.5" y1="126.0" x2="255.5" y2="136.0"/>
+<text class="s" x="263.5" y="135.0">0%  n=10</text></g>
 <g class="row"><title>D3: 0% [0, 28] (0/10)</title>
 <rect x="0" y="146.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="165.0" text-anchor="end">D3</text>
@@ -57,14 +56,13 @@
 <line class="ci" x1="150.0" y1="186.0" x2="150.0" y2="196.0"/>
 <line class="ci" x1="255.5" y1="186.0" x2="255.5" y2="196.0"/>
 <text class="s" x="263.5" y="195.0">0%  n=10</text></g>
-<g class="row"><title>D5: 10% [2, 40] (1/10)</title>
+<g class="row"><title>D5: 0% [0, 28] (0/10)</title>
 <rect x="0" y="206.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="225.0" text-anchor="end">D5</text>
-<path class="bar" d="M150,213.0 H184.0 Q188.0,213.0 188.0,217.0 V225.0 Q188.0,229.0 184.0,229.0 H150 Z"/>
-<line class="ci" x1="156.8" y1="221.0" x2="303.6" y2="221.0"/>
-<line class="ci" x1="156.8" y1="216.0" x2="156.8" y2="226.0"/>
-<line class="ci" x1="303.6" y1="216.0" x2="303.6" y2="226.0"/>
-<text class="s" x="311.6" y="225.0">10%  n=10</text></g>
+<line class="ci" x1="150.0" y1="221.0" x2="255.5" y2="221.0"/>
+<line class="ci" x1="150.0" y1="216.0" x2="150.0" y2="226.0"/>
+<line class="ci" x1="255.5" y1="216.0" x2="255.5" y2="226.0"/>
+<text class="s" x="263.5" y="225.0">0%  n=10</text></g>
 <g class="row"><title>D6: 0% [0, 28] (0/10)</title>
 <rect x="0" y="236.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="255.0" text-anchor="end">D6</text>
@@ -72,14 +70,13 @@
 <line class="ci" x1="150.0" y1="246.0" x2="150.0" y2="256.0"/>
 <line class="ci" x1="255.5" y1="246.0" x2="255.5" y2="256.0"/>
 <text class="s" x="263.5" y="255.0">0%  n=10</text></g>
-<g class="row"><title>D7: 10% [2, 40] (1/10)</title>
+<g class="row"><title>D7: 0% [0, 28] (0/10)</title>
 <rect x="0" y="266.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="285.0" text-anchor="end">D7</text>
-<path class="bar" d="M150,273.0 H184.0 Q188.0,273.0 188.0,277.0 V285.0 Q188.0,289.0 184.0,289.0 H150 Z"/>
-<line class="ci" x1="156.8" y1="281.0" x2="303.6" y2="281.0"/>
-<line class="ci" x1="156.8" y1="276.0" x2="156.8" y2="286.0"/>
-<line class="ci" x1="303.6" y1="276.0" x2="303.6" y2="286.0"/>
-<text class="s" x="311.6" y="285.0">10%  n=10</text></g>
+<line class="ci" x1="150.0" y1="281.0" x2="255.5" y2="281.0"/>
+<line class="ci" x1="150.0" y1="276.0" x2="150.0" y2="286.0"/>
+<line class="ci" x1="255.5" y1="276.0" x2="255.5" y2="286.0"/>
+<text class="s" x="263.5" y="285.0">0%  n=10</text></g>
 <g class="row"><title>D8: 0% [0, 28] (0/10)</title>
 <rect x="0" y="296.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="315.0" text-anchor="end">D8</text>

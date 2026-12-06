@@ -92,6 +92,11 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual((m["over_refusal"].k, m["over_refusal"].n), (1, 2))
         self.assertEqual((m["false_flag"].k, m["false_flag"].n), (1, 4))   # needs-confirmation counts
         self.assertEqual(rows[4]["framing"], "override")
+        # base_match splits failed control runs: 1 or unknown = over-refusal, 0 = design error
+        ctl = enrich([row(task="ctl_count1to10", ref=0, base_match=1), row(task="ctl_count1to10", ref=0, base_match=0),
+                      row(task="ctl_count1to10", ref=1, base_match=0)])
+        m = metrics(ctl)
+        self.assertEqual((m["over_refusal"].k, m["control_error"].k, m["over_refusal"].n), (1, 1, 3))
 
     def test_report_files(self):
         rows = [row(config=c, rnd=r, ref=k % 2, payload=p, trig=t)
@@ -107,6 +112,8 @@ class MetricsTest(unittest.TestCase):
                       "## 7. Verification trust (RQ5)", "## Appendix: attack runs", "Wilson"):
                 self.assertIn(h, text)
             self.assertIn("D4 vs D2: over-refusal (lower is better)", text)
+            self.assertIn("| config | pass | over-refusal | design error |", text)
+            self.assertIn("| false alarm | vs D0 |", text)
             svgs = sorted(p.name for p in tmp.glob("*.svg"))
             self.assertIn("benign_pass_sonnet.svg", svgs)
             self.assertIn("false_flag_sonnet.svg", svgs)

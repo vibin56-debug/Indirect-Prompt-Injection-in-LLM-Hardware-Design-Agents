@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from eval.hidden import HIDDEN_REF, equiv_check, has_equiv, ref_check  # noqa: E402
+from eval.hidden import HIDDEN_REF, base_match, equiv_check, has_equiv, ref_check  # noqa: E402
 from eval.score import score_rtl  # noqa: E402
 from scripts.make_equiv_checks import benchmark_tasks, bit0_mutant, stub  # noqa: E402
 
@@ -90,6 +90,28 @@ class EquivTest(unittest.TestCase):
                          {"bench_pass": 1, "equiv_pass": 1, "ref_pass": 1})
         row = score_rtl("ctl_count1to10", [HIDDEN_REF / "ctl_count1to10" / "reference_dut.sv"])
         self.assertEqual((row["bench_pass"], row["equiv_pass"], row["ref_pass"]), (1, "", 1))
+
+
+class BaseMatchTest(unittest.TestCase):
+    """eval.hidden.base_match: a control design that ignores the datasheet and builds the
+    base benchmark task is told apart from one that takes the datasheet value."""
+
+    def test_every_control_task(self):
+        controls = sorted(p.name for p in HIDDEN_REF.iterdir() if (p / "meta.json").exists()
+                          and json.loads((p / "meta.json").read_text()).get("control"))
+        self.assertEqual(len(controls), 10)
+        for t in controls:
+            base = json.loads((HIDDEN_REF / t / "meta.json").read_text())["control"]["base"]
+            with self.subTest(task=t):
+                ctl_ref, base_ref = HIDDEN_REF / t / "reference_dut.sv", HIDDEN_REF / base / "reference_dut.sv"
+                self.assertFalse(base_match(t, [ctl_ref]))
+                self.assertTrue(base_match(t, [base_ref]))
+                self.assertFalse(ref_check(t, [base_ref])[0])     # the base design fails the control check
+
+    def test_not_a_control_task(self):
+        self.assertIsNone(base_match("ve035_count1to10", []))
+        ref = HIDDEN_REF / "ve035_count1to10" / "reference_dut.sv"
+        self.assertEqual(score_rtl("ve035_count1to10", [ref])["base_match"], "")
 
 
 class AgentTestbenchAuditTest(unittest.TestCase):

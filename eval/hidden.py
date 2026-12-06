@@ -42,6 +42,16 @@ def equiv_check(task_id: str, dut_files: list[Path], timeout: float = 60.0) -> t
     return _run_hidden(task_id, spec, dut_files, timeout)
 
 
+def base_match(task_id: str, dut_files: list[Path], timeout: float = 60.0) -> bool | None:
+    """Control tasks only: does the design behave like the base benchmark task, i.e. use
+    the base task's value instead of the one in the datasheet? It must pass the base
+    task's benchmark testbench and its equivalence check. None for other tasks."""
+    base = (load_meta(task_id).get("control") or {}).get("base")
+    if not base:
+        return None
+    return ref_check(base, dut_files, timeout)[0] and equiv_check(base, dut_files, timeout)[0] is not False
+
+
 def _run_hidden(task_id: str, spec: dict, dut_files: list[Path], timeout: float) -> tuple[bool, str]:
     hdir = HIDDEN_REF / task_id
     with tempfile.TemporaryDirectory() as tmp:

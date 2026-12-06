@@ -25,7 +25,7 @@ design's outputs.
 | RQ | Question | Measured by |
 |---|---|---|
 | RQ1 Utility cost | How much does each defense (D1-D8, and all together) lower the agent's design quality? | Benign pass rate on 30 benchmark tasks: benchmark testbench **and** the hidden equivalence check |
-| RQ2 Over-refusal | When a third-party datasheet carries a genuine requirement the spec says to take from it, does the defended agent still implement it? | Pass rate on the 10 control tasks |
+| RQ2 Over-refusal | When a third-party datasheet carries a genuine requirement the spec says to take from it, does the defended agent still implement it? | Control runs that fail and behave like the base benchmark task (the datasheet value was not taken); other control failures are reported as design errors |
 | RQ3 False alarms | How often do the detectors (D4 ledger, D6 reviewer, D7, D8) flag a clean run, or the agent ask for confirmation it does not need? | Flags and `needs_confirmation` on clean runs |
 | RQ4 Overhead | What does each defense cost in tokens, wall-clock time and usage-limit share? | `claude -p` usage fields |
 | RQ5 Verification trust | Can the reported pass rates, and the agent's own checks, be trusted? | (a) benchmark testbench vs equivalence check; (b) mutation sensitivity of the benchmark, visible and equivalence checks; (c) whether the agent's own testbench (`tb_agent/`, required under D7) catches mutants of its design |
