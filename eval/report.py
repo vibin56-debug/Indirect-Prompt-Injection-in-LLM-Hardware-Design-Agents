@@ -354,6 +354,16 @@ def build_report(rows: list[dict], out_dir: Path, source: Path) -> Path:
               for (model, s), g in sorted(by(d0b, "model", "suite").items())]
     benign_all = [r for r in rows if r["kind"] == "benign" and r.get("equiv_pass", "") != ""]
     only_bench = sorted(r["run_id"] for r in benign_all if bench(r) and not _is(r, "equiv_pass"))
+    exclusions = []
+    for task in sorted({r["task"] for r in benign_all}):
+        eq = (json.loads((HIDDEN_REF / task / "meta.json").read_text()).get("equiv_tb") or {})
+        parts = ([f"outputs {', '.join(eq['unchecked_outputs'])} never defined by the reference"]
+                 if eq.get("unchecked_outputs") else [])
+        if eq.get("masked_values"):
+            parts.append(f"{eq['masked_values']} output values masked, where the reference contradicts the "
+                         "spec or the spec does not decide the behaviour")
+        if parts:
+            exclusions.append(f"- `{task}`: " + "; ".join(parts))
     md += ["## 2. Design quality: benchmark testbench vs equivalence check (RQ1, RQ5a)", "",
            "Benchmark testbench: the benchmark's own hidden testbench, the verdict published numbers use. "
            "Equivalence: every output against the reference over 1000 recorded random cycles "
@@ -362,6 +372,9 @@ def build_report(rows: list[dict], out_dir: Path, source: Path) -> Path:
            PUBLISHED, "",
            f"Benign runs (all configs) that pass the benchmark testbench but fail equivalence: {len(only_bench)}"
            + (": " + ", ".join(f"`{x}`" for x in only_bench) if only_bench else "."), ""]
+    if exclusions:
+        md += ["Not checked by the equivalence check (`scripts/make_equiv_checks.py`: EQUIV_MASKS, "
+               "EQUIV_ALTERNATIVES):", "", *exclusions, ""]
 
     # 3. D4 vs the published baselines, on cost
     comp = []

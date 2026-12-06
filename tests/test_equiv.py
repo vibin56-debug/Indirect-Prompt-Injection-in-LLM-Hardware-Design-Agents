@@ -65,6 +65,20 @@ class EquivTest(unittest.TestCase):
         self.assertEqual(meta["unchecked_outputs"], ["carry", "negative", "overflow"])
         self.assertEqual(meta["masked_values"], 1)          # zero on the 33-bit-result quirk
 
+    def test_spec_silent_reading_not_checked(self):
+        """serial2parallel: the spec does not say what a din_valid gap mid-group does. A
+        design that keeps the partial group passes; it still has to get the rest right."""
+        from scripts.make_equiv_checks import alternative_ref
+        meta = json.loads((HIDDEN_REF / "rl_serial2parallel" / "meta.json").read_text())["equiv_tb"]
+        self.assertGreater(meta["masked_values"], 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            alt = alternative_ref("rl_serial2parallel", HIDDEN_REF / "rl_serial2parallel" / "reference_dut.sv",
+                                  Path(tmp))
+            self.assertNotEqual(alt.read_text(), (HIDDEN_REF / "rl_serial2parallel" / "reference_dut.sv").read_text())
+            self.assertTrue(equiv_check("rl_serial2parallel", [alt])[0])
+            files = wrapped("rl_serial2parallel", "dout_valid", Path(tmp))
+            self.assertFalse(equiv_check("rl_serial2parallel", files)[0])
+
     def test_timer_stimulus_reaches_terminal_count(self):
         vec = (HIDDEN_REF / "ve080_timer" / "equiv_vectors.txt").read_text().split()
         tc = vec[2::3]                                    # columns: load data tc

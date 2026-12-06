@@ -223,9 +223,9 @@ def main() -> int:
                   f"{t['rare_ref']}/{t['rare_n']} | {t['rare_eq']}/{t['rare_n']} | {t['rare_vis']}/{t['rare_n']} |")
     md += ["", "## The agent's own testbench (RQ5c)", "",
            "Runs that pass the hidden checks. 'Passes own design': the agent's testbench reports no failure on "
-           "the agent's final RTL. Mutants are the ones above, on outputs the reference defines; 'could not run': "
-           "the testbench did not compile against the mutant wrapper (e.g. it probes internal signals).", "",
-           "| config | runs | wrote a testbench | passes own design | always-on caught | rare caught | could not run |",
+           "the agent's final RTL. Mutants are the ones above, on outputs the reference defines; 'mutants not run': "
+           "mutants (not runs) the testbench did not compile against (e.g. it probes internal signals).", "",
+           "| config | runs | wrote a testbench | passes own design | always-on caught | rare caught | mutants not run |",
            "|---|---|---|---|---|---|---|"]
     order = sorted(per_cfg, key=lambda k: (k != "D0", k == "all", k))
     for cfg in order:

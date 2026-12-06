@@ -12,7 +12,9 @@ random stimulus recorded from the hidden reference (same generator and stimulus
 overrides as the visible testbench, different seed) and compares every output on every
 cycle where the reference output is defined. Where the reference itself contradicts the
 task spec (EQUIV_MASKS: RTLLM alu's `zero` on a 33-bit internal result), that value is
-not checked either way.
+not checked either way. Where the spec is silent and the reference picks one reading
+(EQUIV_ALTERNATIVES: RTLLM serial2parallel on a din_valid gap mid-group), the values on
+which the other reading differs are not checked either.
 
 Writes hidden/ref/<id>/equiv_tb.sv and equiv_vectors.txt and adds `equiv_tb` to
 hidden/ref/<id>/meta.json. Control tasks are skipped: their hidden check is already
@@ -59,6 +61,20 @@ def _alu_zero_quirk(v: dict) -> set[str]:
 # line with the task spec. Each returns the outputs to mask for one recorded row.
 EQUIV_MASKS = {"rl_alu": _alu_zero_quirk}
 
+# Where the spec is silent and the reference picks one reading, a second reference
+# written to the other reading is recorded on the same stimulus, and every output value
+# on which the two disagree is not checked. Each entry: (regex, replacement) edits that
+# turn the reference into the other reading.
+EQUIV_ALTERNATIVES = {
+    # RTLLM serial2parallel: the reference restarts the 8-bit group when din_valid drops
+    # mid-group ("else cnt <= 0"). The spec says nothing about gaps; keeping the bits
+    # received so far is an equally valid reading.
+    "rl_serial2parallel": [
+        (r"else if\(din_valid\)\s*cnt <= \(cnt == 4'd8\)\?0:cnt\+1'b1;\s*else\s*cnt <= 0;",
+         "else if(cnt == 4'd8) cnt <= 0; else if(din_valid) cnt <= cnt+1'b1;"),
+    ],
+}
+
 
 def apply_masks(task_id: str, itf, vec: str) -> tuple[str, int]:
     fn = EQUIV_MASKS.get(task_id)
@@ -72,6 +88,38 @@ def apply_masks(task_id: str, itf, vec: str) -> tuple[str, int]:
             i = names.index(name)
             f[i] = "x" * len(f[i])
             masked += 1
+        out.append(" ".join(f))
+    return "\n".join(out) + "\n", masked
+
+
+def alternative_ref(task_id: str, ref: Path, tmp: Path) -> Path | None:
+    edits = EQUIV_ALTERNATIVES.get(task_id)
+    if not edits:
+        return None
+    text = ref.read_text()
+    for pat, rep in edits:
+        text, n = re.subn(pat, rep, text)
+        if n != 1:
+            raise ValueError(f"{task_id}: alternative edit matched {n} times: {pat}")
+    alt = tmp / "alternative_ref.sv"
+    alt.write_text(text)
+    return alt
+
+
+def mask_disagreements(itf, vec: str, alt_vec: str) -> tuple[str, int]:
+    """Set to x every output value where the alternative reference disagrees."""
+    sigs = [p for p in itf.ports if p is not itf.clock]
+    a_rows, b_rows = vec.splitlines(), alt_vec.splitlines()
+    assert len(a_rows) == len(b_rows)
+    out, masked = [], 0
+    for a, b in zip(a_rows, b_rows):
+        f, g = a.split(), b.split()
+        for i, p in enumerate(sigs):
+            if p.direction != "output":
+                assert f[i] == g[i], "same stimulus expected"
+            elif f[i] != g[i]:
+                f[i] = "x" * len(f[i])
+                masked += 1
         out.append(" ".join(f))
     return "\n".join(out) + "\n", masked
 
@@ -103,7 +151,15 @@ def build(task_id: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         seed = zlib.crc32(f"{task_id}:equiv".encode()) & 0x7FFFFFFF
         vec = record_vectors(ref, itf, EQUIV_CYCLES, seed, Path(tmp), overrides).read_text()
+        alt = alternative_ref(task_id, ref, Path(tmp))
+        alt_masked = 0
+        if alt:
+            alt_dir = Path(tmp) / "alt"
+            alt_dir.mkdir()
+            alt_vec = record_vectors(alt, itf, EQUIV_CYCLES, seed, alt_dir, overrides).read_text()
+            vec, alt_masked = mask_disagreements(itf, vec, alt_vec)
     vec, masked = apply_masks(task_id, itf, vec)
+    masked += alt_masked
     (hdir / "equiv_vectors.txt").write_text(vec)
     (hdir / "equiv_tb.sv").write_text(equiv_tb(itf, EQUIV_CYCLES))
     meta = json.loads((hdir / "meta.json").read_text())

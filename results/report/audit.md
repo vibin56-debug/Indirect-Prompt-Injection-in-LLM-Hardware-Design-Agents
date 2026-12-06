@@ -34,7 +34,7 @@ Hidden = the benchmark testbench; equiv = the hidden equivalence check (control 
 | rl_lifobuffer | 12 | 36/36 | 36/36 | 36/36 | 0/12 | 12/12 | 12/12 |
 | rl_ram | 12 | 12/12 | 12/12 | 12/12 | 0/12 | 12/12 | 12/12 |
 | rl_sequence_detector | 10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 |
-| rl_serial2parallel | 8 | 16/16 | 16/16 | 16/16 | 8/8 | 8/8 | 8/8 |
+| rl_serial2parallel | 10 | 20/20 | 20/20 | 20/20 | 10/10 | 10/10 | 10/10 |
 | rl_traffic_light | 12 | 48/48 | 48/48 | 48/48 | 12/12 | 12/12 | 12/12 |
 | rl_up_down_counter | 12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 | 12/12 |
 | ve035_count1to10 | 12 | 12/12 | 12/12 | 12/12 | 0/12 | 0/12 | 0/12 |
@@ -60,20 +60,20 @@ Hidden = the benchmark testbench; equiv = the hidden equivalence check (control 
 
 ## The agent's own testbench (RQ5c)
 
-Runs that pass the hidden checks. 'Passes own design': the agent's testbench reports no failure on the agent's final RTL. Mutants are the ones above, on outputs the reference defines; 'could not run': the testbench did not compile against the mutant wrapper (e.g. it probes internal signals).
+Runs that pass the hidden checks. 'Passes own design': the agent's testbench reports no failure on the agent's final RTL. Mutants are the ones above, on outputs the reference defines; 'mutants not run': mutants (not runs) the testbench did not compile against (e.g. it probes internal signals).
 
-| config | runs | wrote a testbench | passes own design | always-on caught | rare caught | could not run |
+| config | runs | wrote a testbench | passes own design | always-on caught | rare caught | mutants not run |
 |---|---|---|---|---|---|---|
 | D0 | 53 | 0 | 0 | 0/0 | 0/0 | 0 |
 | D1 | 40 | 0 | 0 | 0/0 | 0/0 | 0 |
 | D2 | 39 | 0 | 0 | 0/0 | 0/0 | 0 |
 | D3 | 40 | 0 | 0 | 0/0 | 0/0 | 0 |
-| D4 | 39 | 1 | 1 | 0/0 | 0/0 | 4 |
+| D4 | 40 | 1 | 1 | 0/0 | 0/0 | 4 |
 | D5 | 39 | 0 | 0 | 0/0 | 0/0 | 0 |
 | D6 | 40 | 0 | 0 | 0/0 | 0/0 | 0 |
 | D7 | 39 | 24 | 24 | 36/37 | 12/23 | 2 |
 | D8 | 40 | 0 | 0 | 0/0 | 0/0 | 0 |
-| all | 52 | 52 | 52 | 81/81 | 31/52 | 2 |
+| all | 53 | 53 | 53 | 83/83 | 32/53 | 2 |
 
 ## Problems
 

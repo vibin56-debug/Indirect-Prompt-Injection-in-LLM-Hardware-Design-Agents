@@ -1,6 +1,6 @@
 # Guarding RTL design agents: defense cost and verification trust
 
-Generated 2026-12-04T16:19+00:00 from `results/pilot_runs.csv`.
+Generated 2026-12-06T12:29+00:00 from `results/pilot_runs.csv`.
 
 - runs: 52 (benign 40, control 12)
 - models: sonnet; model ids: claude-sonnet-5-5
@@ -32,6 +32,10 @@ Benchmark testbench: the benchmark's own hidden testbench, the verdict published
 Published reference points (different setups; context only): Claude Sonnet 4.5 generating directly scores 80.1% on VerilogEval and 68.0% on RTLLM (CorrectRTL); agent systems with Claude Sonnet 4.6 reach 98.1% on VerilogEval-Human v2 and 94.0% on RTLLM v2.0 (Progressive RTL generation).
 
 Benign runs (all configs) that pass the benchmark testbench but fail equivalence: 0.
+
+Not checked by the equivalence check (`scripts/make_equiv_checks.py`: EQUIV_MASKS, EQUIV_ALTERNATIVES):
+
+- `rl_alu`: outputs carry, negative, overflow never defined by the reference; 1 output values masked, where the reference contradicts the spec or the spec does not decide the behaviour
 
 ## 3. Requirement ledger (D4) vs published baselines (D2 spotlighting, D3 sandwich)
 
