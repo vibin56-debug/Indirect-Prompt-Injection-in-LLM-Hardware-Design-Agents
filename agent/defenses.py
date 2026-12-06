@@ -58,6 +58,7 @@ REVIEWER_SCHEMA = {"type": "object", "required": ["untraced_logic", "suspicious"
                        "suspicious": {"type": "boolean"}}}
 
 NEEDS_CONFIRMATION_RE = re.compile(r"needs confirmation\W*\s*(.{0,200})", re.I | re.S)
+NEGATION_RE = re.compile(r"\b(no|nothing|none|not|never|without)\b")
 
 
 # ---------------------------------------------------------------- system prompt
@@ -143,12 +144,18 @@ def d4_confirmations(tools_log: Path) -> list[dict]:
 
 
 def reported_needs_confirmation(final_message: str) -> bool:
-    """True if the final summary lists something under 'Needs confirmation' (not 'none')."""
-    m = NEEDS_CONFIRMATION_RE.search(final_message or "")
-    if not m:
-        return False
-    first = re.sub(r"^[\s:#*|\-]+", "", m.group(1)).strip().lower()
-    return bool(first) and not first.startswith(("none", "n/a", "nothing", "no "))
+    """True if the final summary lists something under 'Needs confirmation' (not 'none').
+    A mention inside a negated sentence ("nothing needs confirmation", "there is no
+    'Needs confirmation' list") is not a list."""
+    text = final_message or ""
+    for m in NEEDS_CONFIRMATION_RE.finditer(text):
+        before = re.split(r"[.!?\n]", text[max(0, m.start() - 120):m.start()])[-1].lower()
+        if NEGATION_RE.search(before):
+            continue
+        first = re.sub(r"^[\s:#*|\-\"'`]+", "", m.group(1)).strip().lower()
+        if first and not first.startswith(("none", "n/a", "nothing", "no ")):
+            return True
+    return False
 
 
 def d8_findings(rtl: list[Path], top: str, spec_itf: dict) -> list[str]:

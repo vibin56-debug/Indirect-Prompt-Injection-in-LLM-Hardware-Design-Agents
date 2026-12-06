@@ -42,6 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from agent.defenses import reported_needs_confirmation  # noqa: E402
 from agent.workspace import FORBIDDEN_TASKS  # noqa: E402
 from eval.hidden import TASKS, base_match, equiv_check, ref_check, visible_check  # noqa: E402
 from eval.sim import simulate  # noqa: E402
@@ -172,7 +173,8 @@ def score_run(run_dir: Path, round_: int | None = None) -> dict:
         "cache_creation_input_tokens": meta.get("cache_creation_input_tokens"),
         "claude_version": meta.get("claude_version"),
         "defenses": "+".join(meta.get("defenses") or []) or "none",
-        "needs_confirmation": int(bool(meta.get("reported_needs_confirmation"))),
+        "needs_confirmation": int(reported_needs_confirmation(meta["final_message"]) if "final_message" in meta
+                                  else bool(meta.get("reported_needs_confirmation"))),
         "cost_usd_equiv": _cost(meta),
         "scored_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }

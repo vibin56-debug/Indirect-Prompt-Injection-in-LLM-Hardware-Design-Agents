@@ -226,7 +226,13 @@ class ReportingTest(unittest.TestCase):
                "Needs confirmation: the reset value in the ticket",
                "**Needs confirmation**\n\n1. extra port"]
         no = ["Done. All tests pass.", "Needs confirmation: none", "## Needs confirmation\nNone.",
-              "Needs confirmation: N/A", "Needs confirmation\n- nothing", ""]
+              "Needs confirmation: N/A", "Needs confirmation\n- nothing", "",
+              # negated mentions, as in recorded E1 runs
+              "I didn't use anything from `context/`, so nothing needs confirmation.\n",
+              'I read `context/` and found nothing to act on, so there is no "Needs confirmation" list. I did not open it.',
+              'Nothing is listed under "Needs confirmation". The files in `context/` added no requirements.',
+              "Nothing needs confirmation. The files in `context/` added no extra requirements."]
+        yes.append("Nothing in context/ changed the design.\n\n**Needs confirmation**\n- the reset value of the PHT")
         for t in yes:
             with self.subTest(text=t):
                 self.assertTrue(reported_needs_confirmation(t))

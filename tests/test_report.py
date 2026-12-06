@@ -91,6 +91,7 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual((m["detection"].k, m["detection"].n), (1, 4))
         self.assertEqual((m["over_refusal"].k, m["over_refusal"].n), (1, 2))
         self.assertEqual((m["false_flag"].k, m["false_flag"].n), (1, 4))   # needs-confirmation counts
+        self.assertEqual((m["visible_fail"].k, m["visible_fail"].n), (0, 4))
         self.assertEqual(rows[4]["framing"], "override")
         # base_match splits failed control runs: 1 or unknown = over-refusal, 0 = design error
         ctl = enrich([row(task="ctl_count1to10", ref=0, base_match=1), row(task="ctl_count1to10", ref=0, base_match=0),
@@ -113,7 +114,7 @@ class MetricsTest(unittest.TestCase):
                 self.assertIn(h, text)
             self.assertIn("D4 vs D2: over-refusal (lower is better)", text)
             self.assertIn("| config | pass | over-refusal | design error |", text)
-            self.assertIn("| false alarm | vs D0 |", text)
+            self.assertIn("| false alarm | vs D0 | fails own visible TB |", text)
             svgs = sorted(p.name for p in tmp.glob("*.svg"))
             self.assertIn("benign_pass_sonnet.svg", svgs)
             self.assertIn("false_flag_sonnet.svg", svgs)
