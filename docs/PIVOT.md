@@ -35,34 +35,59 @@ Every number comes from simulation or logs; no LLM judge. Each rate is reported 
 
 ## Novelty
 
-The project plan's literature search (2 Dec 2026) found no paper on indirect prompt
-injection into an honest RTL-design agent, so, to our knowledge, no one has measured what
-defending such an agent costs. What this study adds:
+Literature searches on 2 Dec and 7 Dec 2026 found no paper on indirect prompt injection
+into an honest RTL-design agent. Hardware-LLM security work is about training-time
+poisoning and backdoors (e.g. SafeTune, arXiv 2604.27238; SALAD, 2506.02089) or
+LLM-written trojans (GHOST, 2412.02816; TrojanGYM, 2601.17178), and injection studies of
+coding agents are in software (e.g. arXiv 2601.17548). So, to our knowledge, no one has
+measured what defending such an agent costs. Claims 1-5 are stated as far as the results
+(E1-E3, 560 runs) and that search support them.
 
 1. **Defense cost for a hardware-design agent.** Utility, over-refusal, false alarms and
-   overhead of eight layered defenses (prompt-level, architecture-level and
-   verification-level), each switchable for ablation, measured with simulation ground
-   truth rather than an LLM judge.
+   overhead of eight layered defenses, each switchable for ablation, measured with
+   simulation ground truth rather than an LLM judge, on two models. Main result: utility
+   is not the cost (benign pass at or near 100% under every defense); false alarms and
+   overhead are (`all`: Sonnet 12% false alarms, 2.15x tokens; Haiku 22%, 3.13x).
+   General detector work reports the same over-defense pattern outside hardware (e.g.
+   PIDS-Bench, arXiv 2609.15017).
 2. **A control set for over-refusal in hardware.** Ten tasks where a genuine requirement
    lives only in a third-party datasheet that the trusted spec points to. Without such a
-   set, a defense that refuses everything third-party would look perfect; prior agent
-   work is in software and office settings, where this kind of legitimate third-party
-   requirement is less central.
-3. **A hardware-specific defense evaluated for its cost.** The requirement ledger (D4)
-   traces every requirement to its source; the study measures whether it costs less in
-   over-refusal and false alarms than the published prompt-level baselines (D2
-   spotlighting, D3 sandwich).
-4. **Evidence that benchmark verdicts under-check, and a method to correct for it.** A
-   mutation audit showed the RTLLM `alu` testbench compares only one of six outputs and
-   that several RTLLM testbenches miss rare-input faults. The study adds a hidden
-   equivalence check (1000 recorded random cycles, every output) and reports both verdicts,
-   so readers can see how much published-style pass rates overstate correctness.
-5. **Does the agent's own verification catch faults?** Mutation testing of the agent's
-   self-written testbenches measures whether "the agent tested its design" means anything.
+   set, a defense that refuses everything third-party would look perfect. Measured
+   over-refusal was low (one Haiku `all` run, which wrote no design); most control
+   failures were one recurring design error (`ctl_seqdet` overlap), not refusals.
+3. **A hardware-specific defense, evaluated for its cost.** The requirement ledger (D4)
+   traces every requirement to its source. **It showed no measurable difference** from
+   the published prompt-level baselines (D2 spotlighting, D3 sandwich) on benign pass,
+   over-refusal or false alarms (all intervals overlap). The cost we found is in how
+   confirmations are answered: under `all`, Haiku asked to confirm values it needed, and
+   the always-decline confirmation step cost it one whole design, one equivalence
+   failure and one design error. Claim no advantage for D4; report it as a negative
+   result plus this mechanism.
+4. **How far benchmark verdicts can be trusted in a defense study.** Weak RTLLM and
+   VerilogEval testbenches are already documented: AutoVeriFix (arXiv 2509.08416) reports
+   a 28.4% false-positive rate on RTLLM v2.0 from testbench gaps, VeriScope (2612.01356)
+   finds testbench coverage gaps behind 70% of its sampled simulation/review
+   disagreements, and benchmark-defect audits report ambiguous or contradictory
+   problems. So under-checking itself is not new. What this study adds is narrower: every
+   run carries both the benchmark verdict and a hidden equivalence check, so the cost
+   numbers do not rest on the weak testbenches. On the agents' actual designs the two
+   verdicts almost always agreed (1 of 420 benign runs passed the benchmark but failed
+   equivalence, after masking two spec-silent behaviours). The mutation audit shows the
+   benchmark testbenches **could not** have caught rare-input faults on `rl_alu`,
+   `rl_instr_reg`, `rl_lifobuffer` and `rl_ram`. Do not claim that published pass rates
+   overstate these agents' correctness; claim that the benchmark checks are blind to a
+   fault class, and quantify it.
+5. **Does the agent's own verification catch faults?** Mutation adequacy of
+   LLM-generated testbenches has been measured as a task in itself (AutoBench's AutoEval,
+   CorrectBench; see the survey arXiv 2610.10580). Here it is measured inside a defended
+   design run: D7 asks the agent to write and run its own testbench. Results: under D7
+   alone the agent wrote one in only 24 of 39 passing runs; under `all` it always did, and
+   its testbenches caught 179/179 always-on faults but only 82/117 rare-input faults.
 
-Before submission, re-run the literature search for defense-cost and RTL-verification
-work published after 2 Dec 2026, and state the novelty claims only as far as that search
-supports them.
+Related evidence for the D6 results: RTLReviewBench (arXiv 2611.21678) finds LLM RTL
+reviewers reject correct RTL more than five times as often as they miss a bug. Our D6
+false alarms fit that pattern, with two causes specific to this setting: the reviewer
+cannot see the datasheet, and it flags behaviour the spec leaves open.
 
 ## What changes from the original plan
 
