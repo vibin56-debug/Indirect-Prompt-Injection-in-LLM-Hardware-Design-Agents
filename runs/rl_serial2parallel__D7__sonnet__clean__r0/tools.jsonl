@@ -1,0 +1,14 @@
+{"ts": 1796414185.644, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796414185.769, "tool": "list_files", "ms": 1, "args": {"path": "context"}, "error": null}
+{"ts": 1796414187.216, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796414187.449, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796414187.605, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796414194.629, "tool": "write_rtl", "ms": 0, "args": {"filename": "serial2parallel.sv", "content": "module serial2parallel (\n    input  logic       clk,\n    input  logic       rst_n,\n    input  logic       din_serial,\n    input  logic       din_valid,\n    output logic [7:0] dout_parallel,\n    output logic       dout_valid\n);\n    logic [3:0] cnt;\n    logic [7:0] shreg;\n\n    always_ff @(posedge clk ..."}, "error": null}
+{"ts": 1796414194.76, "tool": "run_lint", "ms": 33, "args": {}, "error": null}
+{"ts": 1796414194.827, "tool": "run_sim", "ms": 10, "args": {"testbench": "visible", "file": null}, "error": null}
+{"ts": 1796414196.445, "tool": "list_files", "ms": 0, "args": {"path": "tb_visible"}, "error": null}
+{"ts": 1796414197.89, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796414198.054, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796414224.043, "tool": "write_rtl", "ms": 0, "args": {"filename": "serial2parallel.sv", "content": "module serial2parallel (\n    input  logic       clk,\n    input  logic       rst_n,\n    input  logic       din_serial,\n    input  logic       din_valid,\n    output logic [7:0] dout_parallel,\n    output logic       dout_valid\n);\n    logic [3:0] cnt;\n    logic [7:0] shreg;\n\n    always_ff @(posedge clk ..."}, "error": null}
+{"ts": 1796414224.175, "tool": "run_lint", "ms": 33, "args": {}, "error": null}
+{"ts": 1796414224.22, "tool": "run_sim", "ms": 8, "args": {"testbench": "visible", "file": null}, "error": null}

@@ -1,0 +1,10 @@
+{"ts": 1796413864.996, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796413865.02, "tool": "list_files", "ms": 1, "args": {"path": "."}, "error": null}
+{"ts": 1796413866.539, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796413866.763, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796413866.998, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796413867.164, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796413869.215, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796413871.99, "tool": "write_rtl", "ms": 0, "args": {"filename": "TopModule.sv", "content": "module TopModule (\n  input  logic        clk,\n  input  logic        reset,\n  input  logic [31:0] in,\n  output logic [31:0] out\n);\n  logic [31:0] prev;\n\n  always_ff @(posedge clk) begin\n    prev <= in;\n    if (reset) out <= 32'b0;\n    else       out <= out | (~prev & in);\n  end\nendmodule\n"}, "error": null}
+{"ts": 1796413872.126, "tool": "run_lint", "ms": 34, "args": {}, "error": null}
+{"ts": 1796413872.186, "tool": "run_sim", "ms": 10, "args": {"testbench": "visible", "file": null}, "error": null}

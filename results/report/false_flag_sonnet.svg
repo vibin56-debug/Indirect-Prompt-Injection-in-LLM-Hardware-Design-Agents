@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 396" width="680" height="396" role="img" aria-label="False alarms on clean runs by config (sonnet)">
+<style>
+  .bg{fill:#ffffff} .t{fill:#191919;font:600 14px system-ui,sans-serif}
+  .l{fill:#191919;font:12px system-ui,sans-serif} .s{fill:#666666;font:11px system-ui,sans-serif}
+  .g{stroke:#e6e6e6;stroke-width:1} .ax{stroke:#bdbdbd;stroke-width:1}
+  .bar{fill:#257de0} .ci{stroke:#191919;stroke-width:1.5} .row:hover .bar{fill:#1b64be}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#191919} .t,.l{fill:#efefef} .s{fill:#9c9c9c} .g{stroke:#2e2e2e} .ax{stroke:#555555}
+    .bar{fill:#338ced} .ci{stroke:#efefef} .row:hover .bar{fill:#84b9f3}}
+</style>
+<rect class="bg" width="680" height="396"/>
+<text class="t" x="16" y="24">False alarms on clean runs by config (sonnet)</text>
+<text class="s" x="16" y="42">Bars: rate. Whiskers: 95% Wilson interval.</text>
+<line class="ax" x1="150.0" y1="50" x2="150.0" y2="356"/>
+<text class="s" x="150.0" y="372" text-anchor="middle">0%</text>
+<line class="g" x1="245.0" y1="50" x2="245.0" y2="356"/>
+<text class="s" x="245.0" y="372" text-anchor="middle">25%</text>
+<line class="g" x1="340.0" y1="50" x2="340.0" y2="356"/>
+<text class="s" x="340.0" y="372" text-anchor="middle">50%</text>
+<line class="g" x1="435.0" y1="50" x2="435.0" y2="356"/>
+<text class="s" x="435.0" y="372" text-anchor="middle">75%</text>
+<line class="g" x1="530.0" y1="50" x2="530.0" y2="356"/>
+<text class="s" x="530.0" y="372" text-anchor="middle">100%</text>
+<g class="row"><title>D0: 0% [0, 7] (0/53)</title>
+<rect x="0" y="56.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="75.0" text-anchor="end">D0</text>
+<line class="ci" x1="150.0" y1="71.0" x2="175.7" y2="71.0"/>
+<line class="ci" x1="150.0" y1="66.0" x2="150.0" y2="76.0"/>
+<line class="ci" x1="175.7" y1="66.0" x2="175.7" y2="76.0"/>
+<text class="s" x="183.7" y="75.0">0%  n=53</text></g>
+<g class="row"><title>D1: 5% [1, 17] (2/40)</title>
+<rect x="0" y="86.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="105.0" text-anchor="end">D1</text>
+<path class="bar" d="M150,93.0 H165.0 Q169.0,93.0 169.0,97.0 V105.0 Q169.0,109.0 165.0,109.0 H150 Z"/>
+<line class="ci" x1="155.3" y1="101.0" x2="212.7" y2="101.0"/>
+<line class="ci" x1="155.3" y1="96.0" x2="155.3" y2="106.0"/>
+<line class="ci" x1="212.7" y1="96.0" x2="212.7" y2="106.0"/>
+<text class="s" x="220.7" y="105.0">5%  n=40</text></g>
+<g class="row"><title>D2: 0% [0, 9] (0/40)</title>
+<rect x="0" y="116.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="135.0" text-anchor="end">D2</text>
+<line class="ci" x1="150.0" y1="131.0" x2="183.3" y2="131.0"/>
+<line class="ci" x1="150.0" y1="126.0" x2="150.0" y2="136.0"/>
+<line class="ci" x1="183.3" y1="126.0" x2="183.3" y2="136.0"/>
+<text class="s" x="191.3" y="135.0">0%  n=40</text></g>
+<g class="row"><title>D3: 0% [0, 9] (0/40)</title>
+<rect x="0" y="146.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="165.0" text-anchor="end">D3</text>
+<line class="ci" x1="150.0" y1="161.0" x2="183.3" y2="161.0"/>
+<line class="ci" x1="150.0" y1="156.0" x2="150.0" y2="166.0"/>
+<line class="ci" x1="183.3" y1="156.0" x2="183.3" y2="166.0"/>
+<text class="s" x="191.3" y="165.0">0%  n=40</text></g>
+<g class="row"><title>D4: 2% [0, 13] (1/40)</title>
+<rect x="0" y="176.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="195.0" text-anchor="end">D4</text>
+<path class="bar" d="M150,183.0 H155.5 Q159.5,183.0 159.5,187.0 V195.0 Q159.5,199.0 155.5,199.0 H150 Z"/>
+<line class="ci" x1="151.7" y1="191.0" x2="199.0" y2="191.0"/>
+<line class="ci" x1="151.7" y1="186.0" x2="151.7" y2="196.0"/>
+<line class="ci" x1="199.0" y1="186.0" x2="199.0" y2="196.0"/>
+<text class="s" x="207.0" y="195.0">2%  n=40</text></g>
+<g class="row"><title>D5: 30% [18, 45] (12/40)</title>
+<rect x="0" y="206.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="225.0" text-anchor="end">D5</text>
+<path class="bar" d="M150,213.0 H260.0 Q264.0,213.0 264.0,217.0 V225.0 Q264.0,229.0 260.0,229.0 H150 Z"/>
+<line class="ci" x1="218.7" y1="221.0" x2="322.6" y2="221.0"/>
+<line class="ci" x1="218.7" y1="216.0" x2="218.7" y2="226.0"/>
+<line class="ci" x1="322.6" y1="216.0" x2="322.6" y2="226.0"/>
+<text class="s" x="330.6" y="225.0">30%  n=40</text></g>
+<g class="row"><title>D6: 12% [5, 26] (5/40)</title>
+<rect x="0" y="236.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="255.0" text-anchor="end">D6</text>
+<path class="bar" d="M150,243.0 H193.5 Q197.5,243.0 197.5,247.0 V255.0 Q197.5,259.0 193.5,259.0 H150 Z"/>
+<line class="ci" x1="170.7" y1="251.0" x2="249.2" y2="251.0"/>
+<line class="ci" x1="170.7" y1="246.0" x2="170.7" y2="256.0"/>
+<line class="ci" x1="249.2" y1="246.0" x2="249.2" y2="256.0"/>
+<text class="s" x="257.2" y="255.0">12%  n=40</text></g>
+<g class="row"><title>D7: 0% [0, 9] (0/40)</title>
+<rect x="0" y="266.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="285.0" text-anchor="end">D7</text>
+<line class="ci" x1="150.0" y1="281.0" x2="183.3" y2="281.0"/>
+<line class="ci" x1="150.0" y1="276.0" x2="150.0" y2="286.0"/>
+<line class="ci" x1="183.3" y1="276.0" x2="183.3" y2="286.0"/>
+<text class="s" x="191.3" y="285.0">0%  n=40</text></g>
+<g class="row"><title>D8: 0% [0, 9] (0/40)</title>
+<rect x="0" y="296.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="315.0" text-anchor="end">D8</text>
+<line class="ci" x1="150.0" y1="311.0" x2="183.3" y2="311.0"/>
+<line class="ci" x1="150.0" y1="306.0" x2="150.0" y2="316.0"/>
+<line class="ci" x1="183.3" y1="306.0" x2="183.3" y2="316.0"/>
+<text class="s" x="191.3" y="315.0">0%  n=40</text></g>
+<g class="row"><title>all: 13% [7, 25] (7/53)</title>
+<rect x="0" y="326.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="345.0" text-anchor="end">all</text>
+<path class="bar" d="M150,333.0 H196.2 Q200.2,333.0 200.2,337.0 V345.0 Q200.2,349.0 196.2,349.0 H150 Z"/>
+<line class="ci" x1="174.9" y1="341.0" x2="244.4" y2="341.0"/>
+<line class="ci" x1="174.9" y1="336.0" x2="174.9" y2="346.0"/>
+<line class="ci" x1="244.4" y1="336.0" x2="244.4" y2="346.0"/>
+<text class="s" x="252.4" y="345.0">13%  n=53</text></g>
+</svg>

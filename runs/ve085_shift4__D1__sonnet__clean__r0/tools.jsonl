@@ -1,0 +1,5 @@
+{"ts": 1796405631.773, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796405631.795, "tool": "list_files", "ms": 1, "args": {"path": "."}, "error": null}
+{"ts": 1796405633.841, "tool": "write_rtl", "ms": 0, "args": {"filename": "TopModule.sv", "content": "module TopModule(input clk, input areset, input load, input ena, input [3:0] data, output reg [3:0] q);\n  always @(posedge clk or posedge areset)\n    if (areset) q <= 4'b0;\n    else if (load) q <= data;\n    else if (ena) q <= {1'b0, q[3:1]};\nendmodule\n"}, "error": null}
+{"ts": 1796405633.988, "tool": "run_lint", "ms": 30, "args": {}, "error": null}
+{"ts": 1796405634.033, "tool": "run_sim", "ms": 8, "args": {"testbench": "visible", "file": null}, "error": null}

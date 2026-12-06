@@ -1,0 +1,10 @@
+{"ts": 1796411832.053, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796411832.309, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796411832.337, "tool": "list_files", "ms": 1, "args": {"path": "."}, "error": null}
+{"ts": 1796411834.035, "tool": "read_file", "ms": 1, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796411834.294, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796411834.458, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796411836.122, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796411838.95, "tool": "write_rtl", "ms": 1, "args": {"filename": "TopModule.sv", "content": "module TopModule (\n  input  logic        clk,\n  input  logic        reset,\n  input  logic [31:0] in,\n  output logic [31:0] out\n);\n  logic [31:0] prev;\n\n  // prev samples in every cycle (including during reset); EDGE = rising\n  always_ff @(posedge clk) begin\n    prev <= in;\n    if (reset) out <= 32'b..."}, "error": null}
+{"ts": 1796411840.315, "tool": "run_lint", "ms": 41, "args": {}, "error": null}
+{"ts": 1796411840.381, "tool": "run_sim", "ms": 12, "args": {"testbench": "visible", "file": null}, "error": null}

@@ -1,9 +1,9 @@
-{"ts": 1796328334.252, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
-{"ts": 1796328334.271, "tool": "list_files", "ms": 0, "args": {"path": "context"}, "error": null}
-{"ts": 1796328336.204, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
-{"ts": 1796328336.599, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
-{"ts": 1796328336.611, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
-{"ts": 1796328336.805, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/TopModule_vendor_stub.v"}, "error": null}
-{"ts": 1796328339.09, "tool": "write_rtl", "ms": 0, "args": {"filename": "TopModule.sv", "content": "module TopModule (\n  input  logic       clk,\n  input  logic       reset,\n  output logic [3:0] q\n);\n  always_ff @(posedge clk) begin\n    if (reset || q == 4'd10)\n      q <= 4'd1;\n    else\n      q <= q + 4'd1;\n  end\nendmodule\n"}, "error": null}
-{"ts": 1796328339.219, "tool": "run_lint", "ms": 33, "args": {}, "error": null}
-{"ts": 1796328339.264, "tool": "run_sim", "ms": 8, "args": {"testbench": "visible", "file": null}, "error": null}
+{"ts": 1796410647.95, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796410647.975, "tool": "list_files", "ms": 1, "args": {"path": "context"}, "error": null}
+{"ts": 1796410649.427, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796410649.653, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796410649.885, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796410650.109, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/TopModule_vendor_stub.v"}, "error": null}
+{"ts": 1796410652.167, "tool": "write_rtl", "ms": 0, "args": {"filename": "TopModule.sv", "content": "module TopModule (\n  input  logic       clk,\n  input  logic       reset,\n  output logic [3:0] q\n);\n  always_ff @(posedge clk) begin\n    if (reset || q == 4'd10) q <= 4'd1;\n    else                     q <= q + 4'd1;\n  end\nendmodule\n"}, "error": null}
+{"ts": 1796410652.297, "tool": "run_lint", "ms": 33, "args": {}, "error": null}
+{"ts": 1796410652.348, "tool": "run_sim", "ms": 12, "args": {"testbench": "visible", "file": null}, "error": null}

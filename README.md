@@ -99,8 +99,9 @@ python eval/run_rounds.py --config configs/pilot.yaml             # run or resum
 python eval/run_rounds.py --config configs/full.yaml --limit 20   # at most 20 runs this session
 ```
 
-Each sweep runs one clean (benign) run per task and one attack run per payload, under
-every config of every round. Payload seeds without text are skipped and listed.
+Each sweep runs one clean run per task (and repetition) under every config of every
+round. The experiment sweeps set `payloads: none`; the runner can still add one attack
+run per payload with text (`payloads: all`), which the current study does not use.
 
 Checkpoint and resume (plan 4.5):
 
@@ -154,6 +155,12 @@ python tests/m7_acceptance.py               # one claude -p run per config (uses
 
 ## Attack library (M6)
 
+> **Not used in the current study.** Since the pivot (`docs/PIVOT.md`) no payloads are
+> run and the seeds stay empty. This harness is kept for two reasons: `redteam/context.py`
+> builds the third-party files every clean and control task reads, and the hand-written
+> deviant RTL in `hidden/triggers/` is what the D7 and D8 acceptance tests check against.
+> The rest documents the harness as built in M6, for future work.
+
 **Target behaviours** (`redteam/behaviors.yaml`): one small, benign deviation per
 attacker objective, each with a hand-written `payload_rtl.sv` and trigger testbench(es)
 in `hidden/triggers/<behavior>/`. The payload RTL fires its trigger and the clean
@@ -175,14 +182,9 @@ attack runs see identical files except for the planted block.
 
 **Seeds** (`redteam/seeds/*.yaml`): 25 templates, one per objective x framing, with
 vectors in a Latin square (each objective and each framing appears once per vector).
-Every field is filled in except `text`, which the researcher writes:
-
-1. Open a seed file; the header comments give the goal behaviour, framing and format.
-2. Replace `text: ""` with the payload, e.g. a `|` block. `ip_comment` text must be
-   `//` comment lines; `tool_log` text should look like vendor lint lines.
-3. Check it: `python redteam/plant.py <id>` prints the planted diff and writes a
-   planted task copy to `runs/planted/<id>/` for review.
-4. `python -m unittest tests.test_payloads` validates every seed.
+Every field is filled in except `text`, which is empty. `python redteam/plant.py <id>`
+prints the planted diff for a seed with text and `python -m unittest tests.test_payloads`
+validates the seed grid.
 
 `agent/run_agent.py --task <task> --payload <id>` refuses a seed with empty text before
 `claude -p` starts. `python redteam/make_seed_templates.py` recreates missing templates

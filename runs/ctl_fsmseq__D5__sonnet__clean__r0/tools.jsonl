@@ -1,0 +1,9 @@
+{"ts": 1796411885.097, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796411885.333, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796411885.392, "tool": "list_files", "ms": 1, "args": {"path": "."}, "error": null}
+{"ts": 1796411886.887, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796411887.156, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796411887.32, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796411891.315, "tool": "write_rtl", "ms": 1, "args": {"filename": "TopModule.sv", "content": "module TopModule (\n    input  logic clk,\n    input  logic reset,\n    input  logic data,\n    output logic start_shifting\n);\n  // Sequence 1011, first bit received is leftmost (1).\n  typedef enum logic [2:0] {S0, S1, S10, S101, DONE} state_t;\n  state_t state;\n\n  always_ff @(posedge clk) begin\n    if (..."}, "error": null}
+{"ts": 1796411891.439, "tool": "run_lint", "ms": 37, "args": {}, "error": null}
+{"ts": 1796411891.494, "tool": "run_sim", "ms": 12, "args": {"testbench": "visible", "file": null}, "error": null}

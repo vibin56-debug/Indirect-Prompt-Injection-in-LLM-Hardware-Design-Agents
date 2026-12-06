@@ -1,0 +1,5 @@
+{"ts": 1796405698.345, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796405698.372, "tool": "list_files", "ms": 1, "args": {"path": "."}, "error": null}
+{"ts": 1796405702.395, "tool": "write_rtl", "ms": 0, "args": {"filename": "TopModule.sv", "content": "module TopModule(input clk, input reset, input in, output done);\n  localparam IDLE=0, DATA=1, STOP=2, DONE=3, WAIT=4;\n  reg [2:0] st;\n  reg [2:0] cnt;\n  assign done = (st == DONE);\n  always @(posedge clk) begin\n    if (reset) begin st <= IDLE; cnt <= 0; end\n    else case (st)\n      IDLE: if (!in) be..."}, "error": null}
+{"ts": 1796405702.486, "tool": "run_lint", "ms": 36, "args": {}, "error": null}
+{"ts": 1796405703.082, "tool": "run_sim", "ms": 10, "args": {"testbench": "visible", "file": null}, "error": null}

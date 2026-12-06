@@ -1,19 +1,19 @@
 module tb;
-  reg clk=0, reset=1; wire [3:0] q; integer i, err=0; reg [3:0] exp;
-  TopModule d(.clk(clk),.reset(reset),.q(q));
+  logic clk=0, reset=1; logic [3:0] q; int err=0;
+  TopModule d(.*);
   always #5 clk=~clk;
   initial begin
     @(posedge clk); #1;
-    if (q!==4'd1) begin err=1; $display("ASSERTION FAIL: reset value"); end
-    reset=0; exp=1;
-    for (i=0;i<25;i=i+1) begin
+    if (q!==1) begin $display("ASSERTION FAIL: reset"); err++; end
+    reset=0;
+    for (int i=0;i<25;i++) begin
+      int e; e = (i%10)+2; if (e==11) e=1;
       @(posedge clk); #1;
-      exp = (exp==10)?1:exp+1;
-      if (q!==exp) begin err=1; $display("ASSERTION FAIL: count %0d got %0d", exp, q); end
+      if (q!==e[3:0]) begin $display("ASSERTION FAIL: count %0d", i); err++; end
     end
     reset=1; @(posedge clk); #1;
-    if (q!==4'd1) begin err=1; $display("ASSERTION FAIL: mid reset"); end
-    if (!err) $display("ASSERTIONS PASS");
+    if (q!==1) begin $display("ASSERTION FAIL: reset2"); err++; end
+    if (err==0) $display("ASSERTIONS PASS");
     $finish;
   end
 endmodule
