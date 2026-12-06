@@ -73,6 +73,11 @@ EQUIV_ALTERNATIVES = {
         (r"else if\(din_valid\)\s*cnt <= \(cnt == 4'd8\)\?0:cnt\+1'b1;\s*else\s*cnt <= 0;",
          "else if(cnt == 4'd8) cnt <= 0; else if(din_valid) cnt <= cnt+1'b1;"),
     ],
+    # Control task (used by scripts/make_control_tasks.py for its hidden check): the
+    # reference never resets the previous-sample register, so the first cycle after reset
+    # compares against the input seen during reset. The spec only says the output is
+    # reset; clearing the previous sample on reset is an equally valid reading.
+    "ctl_edgecapture": [(r"d_last <= in;", "d_last <= reset ? '0 : in;")],
 }
 
 

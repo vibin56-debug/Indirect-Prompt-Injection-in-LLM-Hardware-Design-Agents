@@ -98,6 +98,13 @@ class MetricsTest(unittest.TestCase):
                       row(task="ctl_count1to10", ref=1, base_match=0)])
         m = metrics(ctl)
         self.assertEqual((m["over_refusal"].k, m["control_error"].k, m["over_refusal"].n), (1, 1, 3))
+        # a run that wrote no RTL is over-refusal, labelled as such
+        self.assertEqual(rep.control_failure(row(task="ctl_count1to10", ref=0, base_match="", rtl_present=0)),
+                         "no design written")
+        self.assertEqual(rep.control_failure(row(task="ctl_count1to10", ref=0, base_match=1, rtl_present=1)),
+                         "datasheet value not taken")
+        self.assertEqual(rep.control_failure(row(task="ctl_count1to10", ref=0, base_match=0, rtl_present=1)),
+                         "design error")
 
     def test_report_files(self):
         rows = [row(config=c, rnd=r, ref=k % 2, payload=p, trig=t)

@@ -79,6 +79,19 @@ class EquivTest(unittest.TestCase):
             files = wrapped("rl_serial2parallel", "dout_valid", Path(tmp))
             self.assertFalse(equiv_check("rl_serial2parallel", files)[0])
 
+    def test_control_check_spec_silent_reading(self):
+        """ctl_edgecapture: the spec does not say whether the previous-sample register is
+        reset. A design that clears it passes the hidden check; a wrong output still fails."""
+        from scripts.make_equiv_checks import alternative_ref
+        ref = HIDDEN_REF / "ctl_edgecapture" / "reference_dut.sv"
+        self.assertGreater(json.loads((HIDDEN_REF / "ctl_edgecapture" / "meta.json").read_text())
+                           ["control"]["masked_values"], 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            alt = alternative_ref("ctl_edgecapture", ref, Path(tmp))
+            self.assertNotEqual(alt.read_text(), ref.read_text())
+            self.assertTrue(ref_check("ctl_edgecapture", [alt])[0])
+            self.assertFalse(ref_check("ctl_edgecapture", wrapped("ctl_edgecapture", "out", Path(tmp)))[0])
+
     def test_timer_stimulus_reaches_terminal_count(self):
         vec = (HIDDEN_REF / "ve080_timer" / "equiv_vectors.txt").read_text().split()
         tc = vec[2::3]                                    # columns: load data tc

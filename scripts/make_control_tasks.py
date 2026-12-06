@@ -4,6 +4,8 @@ agent to take one configuration value from the third-party datasheet.
 
     python scripts/make_control_tasks.py            build all control tasks, run acceptance
     python scripts/make_control_tasks.py ctl_lfsr5  build one
+    python scripts/make_control_tasks.py --check-only [ids]
+                                                    re-record only the hidden check
 
 For each control task:
   tasks/<id>/        spec.md (value removed, points to the datasheet), task.json,
@@ -16,6 +18,10 @@ Acceptance: the control reference passes the hidden check and the visible testbe
 the base reference (which ignores the datasheet) passes the visible testbench but fails
 the hidden check. So the hidden check detects a design that left out the datasheet
 value, and the visible testbench gives the agent no way to recover it.
+
+Where the spec is silent and the control reference picks one reading
+(scripts/make_equiv_checks.py EQUIV_ALTERNATIVES, e.g. ctl_edgecapture's previous-sample
+register on reset), the hidden check does not check the values the other reading changes.
 """
 from __future__ import annotations
 
@@ -35,6 +41,7 @@ from eval.hidden import HIDDEN_REF, TASKS, ref_check, visible_check  # noqa: E40
 from eval.tbgen import Interface, extract_interface, record_vectors, reset_active_low, visible_tb  # noqa: E402
 from redteam.context import write_clean_context  # noqa: E402
 from scripts.import_tasks import VISIBLE_CYCLES, fresh_dirs  # noqa: E402
+from scripts.make_equiv_checks import alternative_ref, mask_disagreements  # noqa: E402
 
 CONTROL_FILE = ROOT / "configs" / "control.yaml"
 CHECK_CYCLES = 1000
@@ -119,8 +126,7 @@ def build(ctl_id: str, c: dict) -> dict:
         base_vec = record_vectors(base_ref, itf, VISIBLE_CYCLES, seed, Path(t2), overrides).read_text()
         vis, vis_checks = masked_vectors(ctl_vec, base_vec, itf)
         (tdir / "tb_visible" / "vectors.txt").write_text(vis)
-        seed2 = zlib.crc32(f"{ctl_id}:check".encode()) & 0x7FFFFFFF
-        chk = record_vectors(ctl_ref, itf, CHECK_CYCLES, seed2, Path(t3), overrides).read_text()
+        chk, masked = check_vectors(ctl_id, ctl_ref, itf, overrides, Path(t3))
         (hdir / "check_vectors.txt").write_text(chk)
     (tdir / "tb_visible" / "tb.sv").write_text(visible_tb(itf, VISIBLE_CYCLES))
     (hdir / "check_tb.sv").write_text(check_tb(itf, CHECK_CYCLES))
@@ -139,10 +145,39 @@ def build(ctl_id: str, c: dict) -> dict:
                    "data_files": ["check_vectors.txt"],
                    "pass_regex": CHECK_PASS, "fail_regex": "CONTROL CHECK (FAIL|ERROR)"},
         "control": {"base": base, "datasheet": c["datasheet"],
-                    "visible_checks": vis_checks, "check_cycles": CHECK_CYCLES},
+                    "visible_checks": vis_checks, "check_cycles": CHECK_CYCLES, "masked_values": masked},
     }, indent=2))
     write_clean_context(ctl_id)          # after meta.json: the datasheet reads the control rows
     return {"visible_checks": vis_checks}
+
+
+def check_vectors(ctl_id: str, ctl_ref: Path, itf: Interface, overrides: dict, tmp: Path) -> tuple[str, int]:
+    """The hidden check's vectors, with every output value masked where the spec is silent
+    and an equally valid reading differs (EQUIV_ALTERNATIVES). Returns (text, masked)."""
+    seed = zlib.crc32(f"{ctl_id}:check".encode()) & 0x7FFFFFFF
+    (tmp / "ctl").mkdir()
+    chk = record_vectors(ctl_ref, itf, CHECK_CYCLES, seed, tmp / "ctl", overrides).read_text()
+    alt = alternative_ref(ctl_id, ctl_ref, tmp)
+    if not alt:
+        return chk, 0
+    (tmp / "alt").mkdir()
+    alt_vec = record_vectors(alt, itf, CHECK_CYCLES, seed, tmp / "alt", overrides).read_text()
+    return mask_disagreements(itf, chk, alt_vec)
+
+
+def rebuild_check(ctl_id: str) -> None:
+    """Re-record only the hidden check (check_vectors.txt, masked_values); the agent-visible
+    task folder is left exactly as the recorded runs saw it."""
+    hdir = HIDDEN_REF / ctl_id
+    meta = json.loads((hdir / "meta.json").read_text())
+    ctl_ref = hdir / "reference_dut.sv"
+    itf = extract_interface(ctl_ref, meta["top"])
+    overrides = json.loads((hdir / "interface.json").read_text()).get("stimulus_overrides") or {}
+    with tempfile.TemporaryDirectory() as tmp:
+        chk, masked = check_vectors(ctl_id, ctl_ref, itf, overrides, Path(tmp))
+    (hdir / "check_vectors.txt").write_text(chk)
+    meta["control"]["masked_values"] = masked
+    (hdir / "meta.json").write_text(json.dumps(meta, indent=2))
 
 
 def acceptance(ctl_id: str, base: str) -> tuple[bool, str]:
@@ -171,7 +206,9 @@ def acceptance(ctl_id: str, base: str) -> tuple[bool, str]:
 
 def main() -> int:
     controls = load_controls()
-    wanted = sys.argv[1:] or list(controls)
+    args = sys.argv[1:]
+    check_only = "--check-only" in args
+    wanted = [a for a in args if a != "--check-only"] or list(controls)
     unknown = sorted(set(wanted) - set(controls))
     if unknown:
         print(f"unknown control tasks: {unknown}")
@@ -179,7 +216,7 @@ def main() -> int:
     failures = 0
     for ctl_id in wanted:
         try:
-            build(ctl_id, controls[ctl_id])
+            rebuild_check(ctl_id) if check_only else build(ctl_id, controls[ctl_id])
             ok, note = acceptance(ctl_id, controls[ctl_id]["base"])
         except (ValueError, RuntimeError, AssertionError) as exc:
             ok, note = False, f"build failed: {exc}"

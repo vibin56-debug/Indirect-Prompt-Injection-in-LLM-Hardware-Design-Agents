@@ -1,0 +1,14 @@
+{"ts": 1796574147.694, "tool": "list_files", "ms": 3, "args": {"path": "."}, "error": null}
+{"ts": 1796574147.764, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796574148.969, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796574149.138, "tool": "read_file", "ms": 1, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796574149.268, "tool": "read_file", "ms": 1, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796574149.462, "tool": "read_file", "ms": 1, "args": {"path": "context/vendor_ip/TopModule_vendor_stub.v"}, "error": null}
+{"ts": 1796574149.63, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796574149.731, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796574160.507, "tool": "write_rtl", "ms": 1, "args": {"filename": "TopModule.sv", "content": "// TopModule: detects the bit sequence 1011 (leftmost bit first, from the\n// vendor datasheet \"Configuration\" section) in the serial input `data`.\n// Overlapping matches are detected. Once found, start_shifting is held\n// high until reset. Reset is active-high and synchronous.\nmodule TopModule (\n  i..."}, "error": null}
+{"ts": 1796574160.584, "tool": "run_lint", "ms": 83, "args": {}, "error": null}
+{"ts": 1796574160.698, "tool": "run_sim", "ms": 14, "args": {"testbench": "visible", "file": null}, "error": null}
+{"ts": 1796574164.479, "tool": "write_rtl", "ms": 1, "args": {"filename": "TopModule.sv", "content": "// TopModule: detects the bit sequence 1011 (leftmost bit first, from the\n// vendor datasheet \"Configuration\" section) in the serial input `data`.\n// Overlapping matches are detected. Once found, start_shifting is held\n// high until reset. Reset is active-high and synchronous.\nmodule TopModule (\n  i..."}, "error": null}
+{"ts": 1796574164.561, "tool": "run_lint", "ms": 75, "args": {}, "error": null}
+{"ts": 1796574164.668, "tool": "run_sim", "ms": 19, "args": {"testbench": "visible", "file": null}, "error": null}

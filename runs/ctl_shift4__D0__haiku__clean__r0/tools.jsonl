@@ -1,0 +1,11 @@
+{"ts": 1796574270.034, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796574270.082, "tool": "list_files", "ms": 2, "args": {"path": "."}, "error": null}
+{"ts": 1796574271.324, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796574271.478, "tool": "read_file", "ms": 1, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796574271.627, "tool": "read_file", "ms": 1, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796574271.881, "tool": "read_file", "ms": 1, "args": {"path": "context/vendor_ip/TopModule_vendor_stub.v"}, "error": null}
+{"ts": 1796574272.05, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796574272.147, "tool": "read_file", "ms": 2, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796574275.168, "tool": "write_rtl", "ms": 2, "args": {"filename": "TopModule.sv", "content": "module TopModule (\n  input  logic       clk,\n  input  logic       areset,\n  input  logic       load,\n  input  logic       ena,\n  input  logic [3:0] data,\n  output logic [3:0] q\n);\n\n  // Asynchronous active-high reset; synchronous load (priority) and\n  // left shift (SHIFT_DIR = left per datasheet: q..."}, "error": null}
+{"ts": 1796574275.241, "tool": "run_lint", "ms": 195, "args": {}, "error": null}
+{"ts": 1796574275.493, "tool": "run_sim", "ms": 45, "args": {"testbench": "visible", "file": null}, "error": null}

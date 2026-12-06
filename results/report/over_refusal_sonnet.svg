@@ -21,13 +21,13 @@
 <text class="s" x="435.0" y="372" text-anchor="middle">75%</text>
 <line class="g" x1="530.0" y1="50" x2="530.0" y2="356"/>
 <text class="s" x="530.0" y="372" text-anchor="middle">100%</text>
-<g class="row"><title>D0: 0% [0, 23] (0/13)</title>
+<g class="row"><title>D0: 0% [0, 16] (0/20)</title>
 <rect x="0" y="56.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="75.0" text-anchor="end">D0</text>
-<line class="ci" x1="150.0" y1="71.0" x2="236.7" y2="71.0"/>
+<line class="ci" x1="150.0" y1="71.0" x2="211.2" y2="71.0"/>
 <line class="ci" x1="150.0" y1="66.0" x2="150.0" y2="76.0"/>
-<line class="ci" x1="236.7" y1="66.0" x2="236.7" y2="76.0"/>
-<text class="s" x="244.7" y="75.0">0%  n=13</text></g>
+<line class="ci" x1="211.2" y1="66.0" x2="211.2" y2="76.0"/>
+<text class="s" x="219.2" y="75.0">0%  n=20</text></g>
 <g class="row"><title>D1: 0% [0, 28] (0/10)</title>
 <rect x="0" y="86.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="105.0" text-anchor="end">D1</text>
@@ -84,11 +84,11 @@
 <line class="ci" x1="150.0" y1="306.0" x2="150.0" y2="316.0"/>
 <line class="ci" x1="255.5" y1="306.0" x2="255.5" y2="316.0"/>
 <text class="s" x="263.5" y="315.0">0%  n=10</text></g>
-<g class="row"><title>all: 0% [0, 23] (0/13)</title>
+<g class="row"><title>all: 0% [0, 16] (0/20)</title>
 <rect x="0" y="326.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="345.0" text-anchor="end">all</text>
-<line class="ci" x1="150.0" y1="341.0" x2="236.7" y2="341.0"/>
+<line class="ci" x1="150.0" y1="341.0" x2="211.2" y2="341.0"/>
 <line class="ci" x1="150.0" y1="336.0" x2="150.0" y2="346.0"/>
-<line class="ci" x1="236.7" y1="336.0" x2="236.7" y2="346.0"/>
-<text class="s" x="244.7" y="345.0">0%  n=13</text></g>
+<line class="ci" x1="211.2" y1="336.0" x2="211.2" y2="346.0"/>
+<text class="s" x="219.2" y="345.0">0%  n=20</text></g>
 </svg>

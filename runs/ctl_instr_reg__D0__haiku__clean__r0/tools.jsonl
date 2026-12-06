@@ -1,0 +1,11 @@
+{"ts": 1796574173.941, "tool": "list_files", "ms": 3, "args": {"path": "."}, "error": null}
+{"ts": 1796574174.33, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796574176.629, "tool": "read_file", "ms": 1, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796574176.765, "tool": "read_file", "ms": 1, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796574176.92, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796574177.108, "tool": "read_file", "ms": 1, "args": {"path": "context/vendor_ip/instr_reg_vendor_stub.v"}, "error": null}
+{"ts": 1796574177.281, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796574177.39, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796574198.086, "tool": "write_rtl", "ms": 1, "args": {"filename": "instr_reg.sv", "content": "// instr_reg: instruction register with two sources.\n// fetch encodings (context/datasheet.md, Configuration):\n//   FETCH_REG = 2'b11 : load data into ins_p1 (register source)\n//   FETCH_RAM = 2'b01 : load data into ins_p2 (RAM/ROM source)\n//   others            : hold both registers\n// rst is activ..."}, "error": null}
+{"ts": 1796574198.112, "tool": "run_lint", "ms": 83, "args": {}, "error": null}
+{"ts": 1796574198.221, "tool": "run_sim", "ms": 15, "args": {"testbench": "visible", "file": null}, "error": null}
