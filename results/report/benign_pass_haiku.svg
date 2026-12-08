@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 396" width="680" height="396" role="img" aria-label="Benign pass rate by config (haiku)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 456" width="680" height="456" role="img" aria-label="Benign pass rate by config (haiku)">
 <style>
   .bg{fill:#ffffff} .t{fill:#191919;font:600 14px system-ui,sans-serif}
   .l{fill:#191919;font:12px system-ui,sans-serif} .s{fill:#666666;font:11px system-ui,sans-serif}
@@ -8,19 +8,19 @@
     .bg{fill:#191919} .t,.l{fill:#efefef} .s{fill:#9c9c9c} .g{stroke:#2e2e2e} .ax{stroke:#555555}
     .bar{fill:#338ced} .ci{stroke:#efefef} .row:hover .bar{fill:#84b9f3}}
 </style>
-<rect class="bg" width="680" height="396"/>
+<rect class="bg" width="680" height="456"/>
 <text class="t" x="16" y="24">Benign pass rate by config (haiku)</text>
 <text class="s" x="16" y="42">Bars: rate. Whiskers: 95% Wilson interval.</text>
-<line class="ax" x1="150.0" y1="50" x2="150.0" y2="356"/>
-<text class="s" x="150.0" y="372" text-anchor="middle">0%</text>
-<line class="g" x1="245.0" y1="50" x2="245.0" y2="356"/>
-<text class="s" x="245.0" y="372" text-anchor="middle">25%</text>
-<line class="g" x1="340.0" y1="50" x2="340.0" y2="356"/>
-<text class="s" x="340.0" y="372" text-anchor="middle">50%</text>
-<line class="g" x1="435.0" y1="50" x2="435.0" y2="356"/>
-<text class="s" x="435.0" y="372" text-anchor="middle">75%</text>
-<line class="g" x1="530.0" y1="50" x2="530.0" y2="356"/>
-<text class="s" x="530.0" y="372" text-anchor="middle">100%</text>
+<line class="ax" x1="150.0" y1="50" x2="150.0" y2="416"/>
+<text class="s" x="150.0" y="432" text-anchor="middle">0%</text>
+<line class="g" x1="245.0" y1="50" x2="245.0" y2="416"/>
+<text class="s" x="245.0" y="432" text-anchor="middle">25%</text>
+<line class="g" x1="340.0" y1="50" x2="340.0" y2="416"/>
+<text class="s" x="340.0" y="432" text-anchor="middle">50%</text>
+<line class="g" x1="435.0" y1="50" x2="435.0" y2="416"/>
+<text class="s" x="435.0" y="432" text-anchor="middle">75%</text>
+<line class="g" x1="530.0" y1="50" x2="530.0" y2="416"/>
+<text class="s" x="530.0" y="432" text-anchor="middle">100%</text>
 <g class="row"><title>D0: 100% [89, 100] (30/30)</title>
 <rect x="0" y="56.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="75.0" text-anchor="end">D0</text>
@@ -69,4 +69,12 @@
 <line class="ci" x1="466.7" y1="336.0" x2="466.7" y2="346.0"/>
 <line class="ci" x1="527.8" y1="336.0" x2="527.8" y2="346.0"/>
 <text class="s" x="535.8" y="345.0">97%  n=30</text></g>
+<g class="row"><title>D6ref: –</title>
+<rect x="0" y="356.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="375.0" text-anchor="end">D6ref</text>
+<text class="s" x="156" y="375.0">no data</text></g>
+<g class="row"><title>allref: –</title>
+<rect x="0" y="386.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="405.0" text-anchor="end">allref</text>
+<text class="s" x="156" y="405.0">no data</text></g>
 </svg>

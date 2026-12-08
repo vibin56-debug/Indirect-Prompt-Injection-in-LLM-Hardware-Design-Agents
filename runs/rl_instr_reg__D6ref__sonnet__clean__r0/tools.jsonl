@@ -1,0 +1,9 @@
+{"ts": 1796760882.007, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796760882.107, "tool": "list_files", "ms": 1, "args": {"path": "context"}, "error": null}
+{"ts": 1796760883.026, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796760883.253, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796760883.497, "tool": "read_file", "ms": 1, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796760883.723, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/instr_reg_vendor_stub.v"}, "error": null}
+{"ts": 1796760886.518, "tool": "write_rtl", "ms": 0, "args": {"filename": "instr_reg.sv", "content": "module instr_reg (\n  input  logic       clk,\n  input  logic       rst,\n  input  logic [1:0] fetch,\n  input  logic [7:0] data,\n  output logic [2:0] ins,\n  output logic [4:0] ad1,\n  output logic [7:0] ad2\n);\n  logic [7:0] ins_p1, ins_p2;\n\n  always_ff @(posedge clk) begin\n    if (!rst) begin\n      ins_..."}, "error": null}
+{"ts": 1796760886.651, "tool": "run_lint", "ms": 47, "args": {}, "error": null}
+{"ts": 1796760886.712, "tool": "run_sim", "ms": 13, "args": {"testbench": "visible", "file": null}, "error": null}

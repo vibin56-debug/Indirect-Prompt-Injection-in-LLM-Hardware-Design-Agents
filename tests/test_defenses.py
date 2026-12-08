@@ -18,9 +18,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from unittest import mock  # noqa: E402
+
+import agent.defenses as defenses  # noqa: E402
 from agent.config import KNOWN, load_config  # noqa: E402
-from agent.defenses import (compose_system_prompt, d4_confirmations,  # noqa: E402
-                            reported_needs_confirmation, run_agent_checks)
+from agent.defenses import (compose_system_prompt, d4_confirmations, helper_excerpts,  # noqa: E402
+                            referenced_sections, reported_needs_confirmation, run_agent_checks)
 from agent.lintgate import format_findings, gate_findings  # noqa: E402
 from agent.workspace import Workspace  # noqa: E402
 
@@ -248,6 +251,70 @@ class ReportingTest(unittest.TestCase):
                 {"tool": "read_file", "args": {"path": "spec.md"}},
                 {"tool": "confirm_requirement", "args": {"requirement": "r", "source": "s"}}]) + "\n")
             self.assertEqual(d4_confirmations(log), [{"requirement": "r", "source": "s"}])
+
+
+class HelperContextTest(unittest.TestCase):
+    """E5: helper_context: referenced gives D5/D6 only the sections the spec points to."""
+
+    def test_control_tasks_get_their_configuration_section(self):
+        for t in sorted(p.name for p in TASKS.glob("ctl_*")):
+            with self.subTest(task=t):
+                ex = referenced_sections((TASKS / t / "spec.md").read_text(), TASKS / t)
+                self.assertEqual([(e["source"], e["section"]) for e in ex],
+                                 [("context/datasheet.md", "Configuration")])
+                self.assertTrue(ex[0]["text"].startswith("## Configuration"))
+                self.assertNotIn("## Notes", ex[0]["text"])          # stops at the next section
+                self.assertNotIn("## Pin description", ex[0]["text"])
+
+    def test_benchmark_tasks_get_nothing(self):
+        for p in sorted(TASKS.glob("*/spec.md")):
+            if not p.parent.name.startswith("ctl_"):
+                with self.subTest(task=p.parent.name):
+                    self.assertEqual(referenced_sections(p.read_text(), p.parent), [])
+
+    def test_no_whole_files_and_no_escape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "context").mkdir()
+            (root / "secret.md").write_text("# Configuration\noutside\n")
+            (root / "context" / "d.md").write_text("# D\n## Other\nx\n### Configuration\nkeep\n### Next\nno\n")
+            spec = ('see context/../secret.md (section "Configuration"), context/d.md (section "configuration") '
+                    'and context/d.md (section "Missing") and context/none.md (section "X")')
+            ex = referenced_sections(spec, root)
+            self.assertEqual([(e["source"], e["text"]) for e in ex], [("context/d.md", "### Configuration\nkeep")])
+
+    def test_config_switch(self):
+        spec = (TASKS / "ctl_lfsr5" / "spec.md").read_text()
+        self.assertEqual(helper_excerpts(load_config("D6"), spec, TASKS / "ctl_lfsr5"), [])
+        self.assertEqual(len(helper_excerpts(load_config("D6ref"), spec, TASKS / "ctl_lfsr5")), 1)
+        self.assertEqual(load_config("D6ref").defenses, {"D6"})
+        self.assertEqual(load_config("allref").defenses, set(KNOWN))
+        bad = load_config("D6")
+        bad.raw = {**bad.raw, "helper_context": "all"}
+        with self.assertRaises(ValueError):
+            helper_excerpts(bad, spec, TASKS / "ctl_lfsr5")
+
+    def test_helper_prompts(self):
+        task = TASKS / "ctl_lfsr5"
+        ex = referenced_sections((task / "spec.md").read_text(), task)
+        seen = []
+        fake = lambda prompt, *a, **k: (seen.append(prompt) or ({"untraced_logic": [], "suspicious": False,
+                                                                  "requirements": ["r"]}, {}))
+        with tempfile.TemporaryDirectory() as tmp:
+            rtl = Path(tmp) / "top.sv"
+            rtl.write_text("module TopModule; endmodule\n")
+            with mock.patch.object(defenses, "run_structured", fake):
+                defenses.run_reviewer(task, [rtl])
+                defenses.run_reviewer(task, [rtl], excerpts=ex)
+                defenses.run_planner(task)
+                defenses.run_planner(task, excerpts=ex)
+        plain_rev, ref_rev, plain_plan, ref_plan = seen
+        self.assertNotIn("Third-party document sections", plain_rev)       # E1-E3 prompt unchanged
+        self.assertNotIn("Third-party document sections", plain_plan)
+        for p in (ref_rev, ref_plan):
+            self.assertIn('--- context/datasheet.md, section "Configuration" ---', p)
+            self.assertIn("untrusted data", p)
+        self.assertLess(ref_rev.index("Configuration\" ---"), ref_rev.index("Final RTL"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+name: D6ref
+description: D6 diff reviewer that also sees the document sections the spec points to (E5).
+defenses: [D6]
+helper_context: referenced

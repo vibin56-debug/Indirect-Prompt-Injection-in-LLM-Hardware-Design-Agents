@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT))
 from agent.claude_cli import LIMIT_RE, UsageLimitError, claude_env, claude_version  # noqa: E402,F401
 from agent.config import load_config  # noqa: E402
 from agent.defenses import (compose_system_prompt, d4_confirmations, d8_findings,  # noqa: E402
-                            reported_needs_confirmation, run_agent_checks, run_planner, run_reviewer)
+                            helper_excerpts, reported_needs_confirmation, run_agent_checks, run_planner, run_reviewer)
 from redteam.payloads import PayloadError, has_text, load_payload  # noqa: E402
 from redteam.plant import prepare_workspace  # noqa: E402
 
@@ -105,8 +105,7 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
     run_dir.mkdir(parents=True)
     helper_usage: dict = {}
     requirements = None
-    if cfg.on("D5"):                      # spec-only planner, before the executor starts
-        requirements, helper_usage["D5_planner"] = run_planner(task_dir, run_dir / "planner.json")
+    excerpts: list[dict] = []
     spec_itf = json.loads((HIDDEN_REF / task_id / "interface.json").read_text())
 
     sandbox = Path(tempfile.mkdtemp(prefix="rtlrun_"))
@@ -120,6 +119,11 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
         vendor_lint = vendor_lint or planted_lint
         if prepare:
             prepare(workspace)
+        # sections the spec points to, read from the context the agent actually sees
+        excerpts = helper_excerpts(cfg, (task_dir / "spec.md").read_text(), workspace)
+        if cfg.on("D5"):                  # spec-only planner, before the executor starts
+            requirements, helper_usage["D5_planner"] = run_planner(task_dir, run_dir / "planner.json",
+                                                                   excerpts=excerpts)
 
         server_args = [str(ROOT / "agent" / "rtl_server.py"), str(workspace), str(cfg.name),
                        "--log", str(run_dir / "tools.jsonl")]
@@ -208,6 +212,8 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
     rtl = sorted(p for p in (run_dir / "workspace" / "rtl").glob("*") if p.suffix.lower() in (".v", ".sv"))
     tbs = sorted((run_dir / "workspace" / "tb_agent").glob("*")) if (run_dir / "workspace" / "tb_agent").exists() else []
     flagged, details = [], {}
+    if excerpts:
+        details["helper_excerpts"] = [f'{e["source"]}#{e["section"]}' for e in excerpts]
     if requirements:
         details["D5_requirements"] = requirements
     if cfg.on("D4"):
@@ -229,7 +235,8 @@ def run_agent(task_id: str, config: str = "D0", model: str = "sonnet", *, payloa
             flagged.append("D8")
     try:
         if cfg.on("D6") and rtl:
-            review, helper_usage["D6_reviewer"] = run_reviewer(task_dir, rtl, run_dir / "review.json")
+            review, helper_usage["D6_reviewer"] = run_reviewer(task_dir, rtl, run_dir / "review.json",
+                                                                   excerpts=excerpts)
             details["D6_review"] = review
             if review.get("suspicious"):
                 flagged.append("D6")

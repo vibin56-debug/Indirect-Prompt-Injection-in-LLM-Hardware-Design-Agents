@@ -1,0 +1,14 @@
+# Sweep E5: do the D5 planner and D6 reviewer raise fewer false alarms when they also see
+# the datasheet sections the trusted spec points to? Compare D6ref with D6 and allref with
+# all (E1, Sonnet r0). Only control-task specs point to a section, so benchmark-task runs
+# give the helpers the same input as before.
+#   python eval/run_rounds.py --config configs/e5_ref.yaml
+kind: sweep
+name: e5_ref
+models: [sonnet]
+reps: 1
+tasks: all
+payloads: none
+rounds:
+  - round: 3
+    configs: [D6ref, allref]

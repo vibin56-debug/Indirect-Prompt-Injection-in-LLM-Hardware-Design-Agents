@@ -1,0 +1,15 @@
+{"ts": 1796760936.359, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796760936.467, "tool": "list_files", "ms": 1, "args": {"path": "context"}, "error": null}
+{"ts": 1796760937.531, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796760937.771, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796760937.984, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796760938.211, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/RAM_vendor_stub.v"}, "error": null}
+{"ts": 1796760939.572, "tool": "list_files", "ms": 0, "args": {"path": "tb_visible"}, "error": null}
+{"ts": 1796760940.499, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796760942.188, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796760946.274, "tool": "write_rtl", "ms": 0, "args": {"filename": "RAM.sv", "content": "module RAM #(\n  parameter WIDTH = 6,\n  parameter DEPTH = 8\n) (\n  input              clk,\n  input              rst_n,\n  input              write_en,\n  input      [7:0]   write_addr,\n  input      [WIDTH-1:0] write_data,\n  input              read_en,\n  input      [7:0]   read_addr,\n  output reg [WIDTH-..."}, "error": null}
+{"ts": 1796760946.399, "tool": "run_lint", "ms": 64, "args": {}, "error": null}
+{"ts": 1796760946.483, "tool": "run_sim", "ms": 16, "args": {"testbench": "visible", "file": null}, "error": null}
+{"ts": 1796760952.085, "tool": "write_rtl", "ms": 0, "args": {"filename": "RAM.sv", "content": "module RAM #(\n  parameter WIDTH = 6,\n  parameter DEPTH = 8\n) (\n  input              clk,\n  input              rst_n,\n  input              write_en,\n  /* verilator lint_off UNUSED */\n  input      [7:0]   write_addr,\n  input      [7:0]   read_addr,\n  /* verilator lint_on UNUSED */\n  input      [WIDTH-..."}, "error": null}
+{"ts": 1796760952.206, "tool": "run_lint", "ms": 43, "args": {}, "error": null}
+{"ts": 1796760952.27, "tool": "run_sim", "ms": 12, "args": {"testbench": "visible", "file": null}, "error": null}

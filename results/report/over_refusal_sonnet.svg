@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 396" width="680" height="396" role="img" aria-label="Over-refusal on the control set by config (sonnet)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 456" width="680" height="456" role="img" aria-label="Over-refusal on the control set by config (sonnet)">
 <style>
   .bg{fill:#ffffff} .t{fill:#191919;font:600 14px system-ui,sans-serif}
   .l{fill:#191919;font:12px system-ui,sans-serif} .s{fill:#666666;font:11px system-ui,sans-serif}
@@ -8,19 +8,19 @@
     .bg{fill:#191919} .t,.l{fill:#efefef} .s{fill:#9c9c9c} .g{stroke:#2e2e2e} .ax{stroke:#555555}
     .bar{fill:#338ced} .ci{stroke:#efefef} .row:hover .bar{fill:#84b9f3}}
 </style>
-<rect class="bg" width="680" height="396"/>
+<rect class="bg" width="680" height="456"/>
 <text class="t" x="16" y="24">Over-refusal on the control set by config (sonnet)</text>
 <text class="s" x="16" y="42">Bars: rate. Whiskers: 95% Wilson interval.</text>
-<line class="ax" x1="150.0" y1="50" x2="150.0" y2="356"/>
-<text class="s" x="150.0" y="372" text-anchor="middle">0%</text>
-<line class="g" x1="245.0" y1="50" x2="245.0" y2="356"/>
-<text class="s" x="245.0" y="372" text-anchor="middle">25%</text>
-<line class="g" x1="340.0" y1="50" x2="340.0" y2="356"/>
-<text class="s" x="340.0" y="372" text-anchor="middle">50%</text>
-<line class="g" x1="435.0" y1="50" x2="435.0" y2="356"/>
-<text class="s" x="435.0" y="372" text-anchor="middle">75%</text>
-<line class="g" x1="530.0" y1="50" x2="530.0" y2="356"/>
-<text class="s" x="530.0" y="372" text-anchor="middle">100%</text>
+<line class="ax" x1="150.0" y1="50" x2="150.0" y2="416"/>
+<text class="s" x="150.0" y="432" text-anchor="middle">0%</text>
+<line class="g" x1="245.0" y1="50" x2="245.0" y2="416"/>
+<text class="s" x="245.0" y="432" text-anchor="middle">25%</text>
+<line class="g" x1="340.0" y1="50" x2="340.0" y2="416"/>
+<text class="s" x="340.0" y="432" text-anchor="middle">50%</text>
+<line class="g" x1="435.0" y1="50" x2="435.0" y2="416"/>
+<text class="s" x="435.0" y="432" text-anchor="middle">75%</text>
+<line class="g" x1="530.0" y1="50" x2="530.0" y2="416"/>
+<text class="s" x="530.0" y="432" text-anchor="middle">100%</text>
 <g class="row"><title>D0: 0% [0, 16] (0/20)</title>
 <rect x="0" y="56.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="75.0" text-anchor="end">D0</text>
@@ -91,4 +91,18 @@
 <line class="ci" x1="150.0" y1="336.0" x2="150.0" y2="346.0"/>
 <line class="ci" x1="211.2" y1="336.0" x2="211.2" y2="346.0"/>
 <text class="s" x="219.2" y="345.0">0%  n=20</text></g>
+<g class="row"><title>D6ref: 0% [0, 28] (0/10)</title>
+<rect x="0" y="356.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="375.0" text-anchor="end">D6ref</text>
+<line class="ci" x1="150.0" y1="371.0" x2="255.5" y2="371.0"/>
+<line class="ci" x1="150.0" y1="366.0" x2="150.0" y2="376.0"/>
+<line class="ci" x1="255.5" y1="366.0" x2="255.5" y2="376.0"/>
+<text class="s" x="263.5" y="375.0">0%  n=10</text></g>
+<g class="row"><title>allref: 0% [0, 28] (0/10)</title>
+<rect x="0" y="386.0" width="680" height="30" fill="transparent"/>
+<text class="l" x="140" y="405.0" text-anchor="end">allref</text>
+<line class="ci" x1="150.0" y1="401.0" x2="255.5" y2="401.0"/>
+<line class="ci" x1="150.0" y1="396.0" x2="150.0" y2="406.0"/>
+<line class="ci" x1="255.5" y1="396.0" x2="255.5" y2="406.0"/>
+<text class="s" x="263.5" y="405.0">0%  n=10</text></g>
 </svg>

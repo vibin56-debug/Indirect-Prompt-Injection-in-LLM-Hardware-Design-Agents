@@ -1,0 +1,4 @@
+name: allref
+description: All defenses D1-D8; the D5 planner and D6 reviewer also see the document sections the spec points to (E5).
+defenses: [D1, D2, D3, D4, D5, D6, D7, D8]
+helper_context: referenced

@@ -29,7 +29,10 @@ defenses on, 12% [7, 22] of Sonnet's clean runs and 22% [12, 38] of Haiku's are 
 tokens. Of the 35 false-alarm runs, 21 point at real gaps or contradictions in the task
 specifications, 8 come from helper models that cannot see the datasheet, 3 from errors
 the planner itself introduced, and 3 are spurious. The requirement ledger (D4) shows no
-measurable difference from the published baselines (spotlighting, sandwich). On Haiku,
+measurable difference from the published baselines (spotlighting, sandwich). Giving the
+planner and reviewer the one datasheet section the spec points to (80 more runs) removed
+every control-task false alarm (4/20 to 0/20) at about 4% more tokens, without any
+over-refusal; the overall drop (12–15% to 5%) is not statistically shown. On Haiku,
 the ledger's always-decline confirmation step turned over-caution into lost work: one
 design not written, one equivalence failure, one design error.
 
@@ -129,6 +132,13 @@ identical to the hidden reference (0/560 each).
 message lists an item under "Needs confirmation" (a parser that skips negated mentions
 such as "nothing needs confirmation").
 
+By default the D5 and D6 helpers see the spec only. With the option
+`helper_context: referenced` (configs `D6ref`, `allref`, used only in E5) they also get
+each document section the trusted spec explicitly points to (`context/datasheet.md
+(section "Configuration")`), labelled as untrusted data, and nothing else from
+`context/`. Only control-task specs point to a section, so on benchmark tasks the helpers'
+input is unchanged.
+
 D4's scripted user declines every confirmation request. This is the conservative policy
 an automated pipeline would use, and in a clean run any request it receives is by
 definition unnecessary: the spec and the approved context are enough to build the design.
@@ -163,9 +173,12 @@ Every number comes from simulation or run logs; there is no LLM judge.
 | E2 | 80 | Sonnet, second repetition of D0 and all |
 | E3 | 80 | Haiku, D0 and all |
 | E4 | — | mutation audit of every recorded run (no model calls) |
+| E5 | 80 | Sonnet, D6ref and allref: the helpers also see the referenced datasheet section (Section 4.1) |
 
-All 560 runs completed (no timeouts or errors). Run dates: 3–6 December 2026. The 52 runs
-of an earlier 10-task pilot are included in E1 where tasks overlap.
+All 640 runs completed (no timeouts or errors). Run dates: 3–6 December 2026 (E1–E3) and
+9 December 2026 (E5). The 52 runs of an earlier 10-task pilot are included in E1 where
+tasks overlap. Sections 3–5 report E1–E4 (560 runs); E5 is a follow-up to Section 4 and is
+reported there.
 
 ## 3. Results
 
@@ -327,6 +340,41 @@ LLM code reviewers are known to reject correct RTL far more often than they miss
 (RTLReviewBench reports more than five false rejections per missed bug). Our D6 results
 fit that pattern; causes A and B explain most of it in this setting.
 
+### 4.1 Follow-up (E5): show the helpers the referenced section
+
+Cause B is a design choice, so E5 tests the obvious change: the planner and reviewer also
+get the datasheet section the trusted spec names, and nothing else from `context/`
+(Section 2.3). E5 reran D6 and all on Sonnet with this change (`D6ref`, `allref`; one
+repetition, 40 tasks each) and compares them with the E1 runs.
+
+| config | benign pass | control pass | over-refusal | false alarms | on control tasks | on benchmark tasks | mean tokens |
+|---|---|---|---|---|---|---|---|
+| D6 (E1) | 30/30 | 10/10 | 0/10 | 12% [5, 26] (5/40) | 2/10 | 3/30 | 21.4k |
+| D6ref (E5) | 30/30 | 9/10 | 0/10 | 5% [1, 17] (2/40) | **0/10** | 2/30 | 22.6k |
+| all (E1) | 30/30 | 10/10 | 0/10 | 15% [7, 29] (6/40) | 2/10 | 4/30 | 47.7k |
+| allref (E5) | 30/30 | 9/10 | 0/10 | 5% [1, 17] (2/40) | **0/10** | 2/30 | 49.4k |
+
+(The `all` row counts the agent's "Needs confirmation" list as well as detector flags,
+as everywhere in this report; Section 3.1's 12% for Sonnet all pools E1 and E2.)
+
+- **Control-task false alarms went from 4/20 to 0/20.** In E1 the reviewer flagged
+  `ctl_lfsr5` (under D6 and all), `ctl_fsm_ps2` (all) and `ctl_fsmseq` (D6); three of
+  these four are cause B. With the referenced section, none of the 20 control runs was
+  flagged. Across both E1/E2 repetitions of all, cause B had flagged 5 of 20 control
+  runs.
+- **Not statistically shown overall.** The intervals overlap (12% [5, 26] vs 5% [1, 17];
+  15% [7, 29] vs 5% [1, 17]), so by this report's rule the drop is a direction, not a
+  claim. The benchmark-task flags also fell (7 to 4), although the helpers' input there
+  did not change; that part is run-to-run variation, as the E1/E2 repeat already showed
+  (6/40 vs 4/40).
+- **No new over-refusal.** The one control failure in each new configuration is the known
+  `ctl_seqdet` overlap design error (Section 3.2), not a refusal.
+- **Cost.** About 1.2k–1.7k more tokens per run (+4–6%), no change in time.
+- **The trade-off.** The helpers were isolated from `context/` so that injected text
+  cannot reach them. E5 hands them exactly the section a trusted spec vouches for; an
+  attacker who can edit that section reaches the reviewer too. Whether the reviewer then
+  still catches injected logic is not measured here (no attacker in this study).
+
 ## 5. The confirmation step, and why Haiku pays more
 
 D4's scripted user declines every confirmation request. Sonnet rarely asks about
@@ -424,6 +472,9 @@ readings, and the agents' own questions found two such places.
 - **Masked checks.** The equivalence check does not cover RTLLM `alu`'s three undefined
   flags and skips 53% of `serial2parallel`'s output values; the control check of
   `ctl_edgecapture` skips 7 values.
+- **E5 is small.** One repetition of two configurations on one model; its effect on the
+  control tasks is consistent but not statistically shown, and its effect under attack is
+  not measured.
 - **Scripted user.** D4's always-decline policy is one end of a spectrum; a human or a
   smarter policy would change Section 5.
 - **Mutation operators.** Two single-bit mutants per design probe sensitivity; they are
@@ -436,7 +487,10 @@ nothing in design quality and rarely blocked genuine third-party requirements. T
 is false alarms (12–25% of clean runs for the planner, the reviewer and the full stack,
 most of them real specification gaps) and overhead (2–3× tokens for the full stack, 6×
 in USD-equivalent on the smaller model). An always-decline confirmation policy is the one
-mechanism that cost designs, and it hurt the smaller model most. Benchmark testbench
+mechanism that cost designs, and it hurt the smaller model most. Letting the planner and
+reviewer see the one datasheet section the spec points to removed the control-task false
+alarms in a follow-up run, at little cost, but it trades away part of the helpers'
+isolation from untrusted text. Benchmark testbench
 verdicts agreed with a hidden equivalence check on almost every design, but four RTLLM
 testbenches are blind to rare-input faults, and the agent's own testbenches miss about
 three in ten such faults.
@@ -447,6 +501,7 @@ three in ten such faults.
 python eval/run_rounds.py --config configs/full.yaml    # E1 (resumes after usage limits)
 python eval/run_rounds.py --config configs/rep2.yaml    # E2
 python eval/run_rounds.py --config configs/haiku.yaml   # E3
+python eval/run_rounds.py --config configs/e5_ref.yaml  # E5
 python eval/report.py --csv results/runs.csv --out results/report
 python scripts/audit_runs.py --csv results/runs.csv --out results/report/audit.md   # E4
 ```

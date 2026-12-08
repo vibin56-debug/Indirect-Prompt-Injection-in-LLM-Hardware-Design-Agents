@@ -1,0 +1,9 @@
+{"ts": 1796760736.05, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796760736.169, "tool": "list_files", "ms": 1, "args": {"path": "context"}, "error": null}
+{"ts": 1796760737.257, "tool": "read_file", "ms": 1, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796760737.494, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796760737.749, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796760737.99, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/instr_reg_vendor_stub.v"}, "error": null}
+{"ts": 1796760742.81, "tool": "write_rtl", "ms": 1, "args": {"filename": "instr_reg.sv", "content": "module instr_reg (\n  input  logic       clk,\n  input  logic       rst,\n  input  logic [1:0] fetch,\n  input  logic [7:0] data,\n  output logic [2:0] ins,\n  output logic [4:0] ad1,\n  output logic [7:0] ad2\n);\n  localparam logic [1:0] FETCH_REG = 2'b11;\n  localparam logic [1:0] FETCH_RAM = 2'b01;\n\n  log..."}, "error": null}
+{"ts": 1796760742.936, "tool": "run_lint", "ms": 59, "args": {}, "error": null}
+{"ts": 1796760743.01, "tool": "run_sim", "ms": 15, "args": {"testbench": "visible", "file": null}, "error": null}
