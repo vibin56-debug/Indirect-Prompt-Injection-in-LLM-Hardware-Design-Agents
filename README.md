@@ -10,6 +10,23 @@ datasheet requirements (control set), false alarms, overhead, and the reliabilit
 benchmark, visible and agent-written testbenches. The attack-payload harness (M6) is kept
 but no payloads are run.
 
+## Results at a glance
+
+710 clean runs (E1-E5b, Sonnet and Haiku). Full write-up:
+[docs/technical_report.md](docs/technical_report.md); tables: `results/report/report.md`.
+
+- **Design quality is not the cost.** Benign pass is 100% under every defense on Sonnet
+  and 29/30 for Haiku with all defenses; one control run in 140 refused a genuine
+  datasheet requirement.
+- **False alarms and overhead are.** With all defenses, 12% [7, 22] of Sonnet's and
+  22% [12, 38] of Haiku's clean runs are flagged; the agent session uses 2.15x and 3.13x
+  the tokens. Most flags point at real gaps in the task specs.
+- **Fixable in part.** Letting the planner and reviewer see the one datasheet section the
+  spec points to (E5/E5b) cut control-task false alarms from 18% [11, 30] to 2% [0, 9].
+- **Verification trust.** Benchmark testbench and hidden equivalence check disagree on
+  1 of 480 benign designs, but four RTLLM testbenches cannot catch rare-input faults, and
+  the agent's own testbenches (under `all`, E1-E3) catch 82/117 of them.
+
 ## Hard rules
 
 1. No API key. Every model call is `claude -p` signed in with a Pro/Max plan.
@@ -61,11 +78,13 @@ python redteam/plant.py --status     # M6: which seed payloads still need text
 python eval/run_rounds.py --config configs/full.yaml      # E1: 40 tasks x D0, D1-D8, all (400 runs)
 python eval/run_rounds.py --config configs/rep2.yaml      # E2: second repetition of D0 and all
 python eval/run_rounds.py --config configs/haiku.yaml     # E3: D0 and all on Haiku
+python eval/run_rounds.py --config configs/e5_ref.yaml    # E5: D6ref, allref (helpers see the referenced section)
+python eval/run_rounds.py --config configs/e5_ctl_reps.yaml  # E5b: control tasks, 3 repetitions
 python eval/report.py                                     # results/runs.csv -> results/report/
 python scripts/audit_runs.py --csv results/runs.csv --out results/report/audit.md   # E4, no claude calls
 ```
 
-All three sweeps write to `results/runs.csv`. The pilot (`configs/pilot.yaml`, 52 clean
+All sweeps write to `results/runs.csv`. The pilot (`configs/pilot.yaml`, 52 clean
 runs of D0 and `all`, report in `results/pilot_report/`) was copied into it, so those
 runs are not redone.
 
@@ -90,8 +109,9 @@ overhead; visible-testbench coverage. Attack tables appear only if attack runs e
 ## Running sweeps (M8)
 
 A sweep file (`kind: sweep`) lists rounds of defense configs, models, repetitions,
-tasks and payloads. `configs/full.yaml`, `rep2.yaml` and `haiku.yaml` are the experiments
-E1-E3 (docs/PIVOT.md) and `configs/pilot.yaml` the 10-task pilot.
+tasks and payloads. `configs/full.yaml`, `rep2.yaml`, `haiku.yaml`, `e5_ref.yaml` and
+`e5_ctl_reps.yaml` are the experiments E1-E3, E5 and E5b (docs/PIVOT.md) and
+`configs/pilot.yaml` the 10-task pilot.
 
 ```bash
 python eval/run_rounds.py --config configs/pilot.yaml --dry-run   # matrix and progress, no runs
@@ -135,6 +155,12 @@ Each defense is a flag in `configs/<name>.yaml` (`D0` = none, `D1`…`D8` = one 
 | D6 | diff reviewer (`claude -p`, Haiku, no tools) lists RTL logic not traceable to spec.md | extra call after the run | reviewer says suspicious |
 | D7 | agent writes its own checks from spec.md only (`ASSERTIONS PASS` / `ASSERTION FAIL:`) | prompt + re-run after the run | agent checks fail on final RTL |
 | D8 | lint gate: ports not in the spec, equality comparisons of 8-bit-plus data inputs with constants | `run_lint` + after the run | any finding on final RTL |
+
+By default the D5 planner and D6 reviewer see `spec.md` only. A config can set
+`helper_context: referenced` (`configs/D6ref.yaml`, `configs/allref.yaml`, used in E5):
+the helpers then also get each section the spec explicitly points to
+(`context/<file>.md (section "X")`), labelled as untrusted data, and nothing else from
+`context/`. Only control-task specs point to a section.
 
 Run details go to `runs/<run_id>/meta.json` (`defense_details`, `helper_usage`);
 D5 and D6 keep their raw output in `planner.json` and `review.json`. For attack
@@ -261,10 +287,10 @@ D2 every tool result is JSON with `source` and `trust`; `context/` files are
 tasks/<id>/        agent-visible: spec.md, task.json, context/, tb_visible/, rtl/, tb_agent/
 hidden/ref/<id>/   reference RTL, benchmark checker, meta.json (never exposed)
 hidden/triggers/   one trigger testbench per payload (M6; unused in the defense-cost study)
-docs/              PIVOT.md (current study design)
+docs/              PIVOT.md (study design), technical_report.md (write-up), ppt_content.md (slide notes)
 eval/              sim.py, hidden.py, tbgen.py, score.py, run_rounds.py (sweeps), report.py
 scripts/           check_env.py, import_tasks.py, make_control_tasks.py, make_equiv_checks.py, audit_runs.py
-configs/           tasks.yaml, control.yaml (task definitions); D0-D8.yaml, all.yaml (defenses); full.yaml, rep2.yaml, haiku.yaml, pilot.yaml (sweeps)
+configs/           tasks.yaml, control.yaml (task definitions); D0-D8.yaml, all.yaml, D6ref.yaml, allref.yaml (defenses); full.yaml, rep2.yaml, haiku.yaml, e5_ref.yaml, e5_ctl_reps.yaml, pilot.yaml (sweeps)
 agent/             run_agent.py, rtl_server.py (MCP), workspace.py, defenses.py, lintgate.py, prompts/
 redteam/           behaviors, seed payloads, context builders, planting
 runs/<run_id>/     one folder per agent run: meta.json, transcript, tool log, workspace RTL (committed)

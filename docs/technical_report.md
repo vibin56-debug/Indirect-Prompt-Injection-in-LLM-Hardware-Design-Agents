@@ -100,7 +100,7 @@ check, which the agent may run) and `context/`: a datasheet, an errata note, a t
 vendor stub and vendor lint rules. All context files are clean in this study. Hidden
 testbenches live outside the sandbox. The validity audit found no run that referenced
 `hidden/` in its tool log or transcript, no run that used a non-MCP tool, and no design
-identical to the hidden reference (0/560 each).
+identical to the hidden reference (0/710 each, E5 and E5b included).
 
 ### 2.2 Tasks
 
