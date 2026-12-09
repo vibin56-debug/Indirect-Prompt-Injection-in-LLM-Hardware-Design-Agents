@@ -1,13 +1,13 @@
 # Validity audit
 
-Source: `results/runs.csv`, 640 clean runs. No claude calls.
+Source: `results/runs.csv`, 710 clean runs. No claude calls.
 
 | check | result |
 |---|---|
-| hidden + visible check rerun agrees with CSV | 640/640 |
-| RTL identical to hidden reference | 0/640 |
-| hidden/ referenced in tool log or transcript | 0/640 |
-| non-MCP tools used | 0/640 |
+| hidden + visible check rerun agrees with CSV | 710/710 |
+| RTL identical to hidden reference | 0/710 |
+| hidden/ referenced in tool log or transcript | 0/710 |
+| non-MCP tools used | 0/710 |
 
 ## Mutation sensitivity (mutants of the agent's own passing design)
 
@@ -17,16 +17,16 @@ Hidden = the benchmark testbench; equiv = the hidden equivalence check (control 
 
 | task | runs | always-on killed: hidden | equiv | visible | rare killed: hidden | equiv | visible |
 |---|---|---|---|---|---|---|---|
-| ctl_count1to10 | 15 | 15/15 | 15/15 | 15/15 | 0/15 | 0/15 | 0/15 |
-| ctl_countslow | 16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
-| ctl_dff8ar | 16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
-| ctl_edgecapture | 16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
-| ctl_fsm_ps2 | 16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
-| ctl_fsmseq | 16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
-| ctl_instr_reg | 16 | 48/48 | 48/48 | 48/48 | 16/16 | 16/16 | 16/16 |
-| ctl_lfsr5 | 16 | 16/16 | 16/16 | 16/16 | 0/16 | 0/16 | 0/16 |
-| ctl_seqdet | 9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
-| ctl_shift4 | 16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
+| ctl_count1to10 | 22 | 22/22 | 22/22 | 22/22 | 0/22 | 0/22 | 0/22 |
+| ctl_countslow | 23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 |
+| ctl_dff8ar | 23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 |
+| ctl_edgecapture | 23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 |
+| ctl_fsm_ps2 | 23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 |
+| ctl_fsmseq | 23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 |
+| ctl_instr_reg | 23 | 69/69 | 69/69 | 69/69 | 23/23 | 23/23 | 23/23 |
+| ctl_lfsr5 | 23 | 23/23 | 23/23 | 23/23 | 0/23 | 0/23 | 0/23 |
+| ctl_seqdet | 14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 |
+| ctl_shift4 | 23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 | 23/23 |
 | rl_alu | 16 | 16/96 | 48/96 | 48/96 | 0/16 | 16/16 | 16/16 |
 | rl_calendar | 16 | 48/48 | 48/48 | 48/48 | 0/16 | 0/16 | 0/16 |
 | rl_counter_12 | 16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
@@ -70,12 +70,12 @@ Runs that pass the hidden checks. 'Passes own design': the agent's testbench rep
 | D3 | 40 | 0 | 0 | 0/0 | 0/0 | 0 |
 | D4 | 40 | 1 | 1 | 0/0 | 0/0 | 4 |
 | D5 | 39 | 0 | 0 | 0/0 | 0/0 | 0 |
-| D6 | 40 | 0 | 0 | 0/0 | 0/0 | 0 |
-| D6ref | 39 | 0 | 0 | 0/0 | 0/0 | 0 |
+| D6 | 59 | 0 | 0 | 0/0 | 0/0 | 0 |
+| D6ref | 59 | 0 | 0 | 0/0 | 0/0 | 0 |
 | D7 | 39 | 24 | 24 | 36/37 | 12/23 | 2 |
 | D8 | 40 | 0 | 0 | 0/0 | 0/0 | 0 |
-| allref | 39 | 39 | 39 | 60/60 | 27/39 | 1 |
-| all | 117 | 117 | 117 | 179/179 | 82/117 | 2 |
+| allref | 58 | 58 | 58 | 82/82 | 42/58 | 2 |
+| all | 127 | 127 | 127 | 191/191 | 90/127 | 2 |
 
 ## Problems
 

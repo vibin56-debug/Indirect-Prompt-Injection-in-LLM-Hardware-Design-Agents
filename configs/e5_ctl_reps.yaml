@@ -1,0 +1,19 @@
+# Sweep E5b: firm up E5 on the tasks it targets. Three repetitions (r0-r2) of D6, D6ref,
+# all and allref on the 10 control tasks only, so control-task false alarms can be pooled
+# over 60 runs per side (D6 + all vs D6ref + allref). Finished run_ids are skipped:
+# r0 of every config comes from E1/E5, and all r1 from E2.
+#   python eval/run_rounds.py --config configs/e5_ctl_reps.yaml
+kind: sweep
+name: e5_ctl_reps
+models: [sonnet]
+reps: 3
+tasks: [ctl_count1to10, ctl_countslow, ctl_dff8ar, ctl_edgecapture, ctl_fsm_ps2,
+        ctl_fsmseq, ctl_instr_reg, ctl_lfsr5, ctl_seqdet, ctl_shift4]
+payloads: none
+rounds:                  # same rounds as in results/runs.csv
+  - round: 1
+    configs: [D6]
+  - round: 2
+    configs: [all]
+  - round: 3
+    configs: [D6ref, allref]

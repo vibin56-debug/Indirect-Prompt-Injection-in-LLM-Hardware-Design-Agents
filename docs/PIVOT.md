@@ -87,9 +87,10 @@ measured what defending such an agent costs. Claims 1-5 are stated as far as the
 Related evidence for the D6 results: RTLReviewBench (arXiv 2611.21678) finds LLM RTL
 reviewers reject correct RTL more than five times as often as they miss a bug. Our D6
 false alarms fit that pattern, with two causes specific to this setting: the reviewer
-cannot see the datasheet, and it flags behaviour the spec leaves open. E5 tested the first
-cause: given only the section the spec points to, the reviewer stopped flagging control
-tasks (0/20), at the price of letting that section's untrusted text reach it.
+cannot see the datasheet, and it flags behaviour the spec leaves open. E5/E5b tested the
+first cause: given only the section the spec points to, control-task false alarms fell
+from 18% [11, 30] to 2% [0, 9] (60 runs each side), at the price of letting that
+section's untrusted text reach the reviewer.
 
 ## What changes from the original plan
 
@@ -108,7 +109,8 @@ tasks (0/20), at the price of letting that section's untrusted text reach it.
 | E2 Second repetition for D0 and `all` | 80 | Run-to-run variance for the headline comparison |
 | E3 Haiku, D0 and `all` | 80 | Does the defense cost change with a smaller model? |
 | E4 Mutation audit of every recorded run (incl. agent testbenches) | 0 | No claude calls |
-| E5 (added 2026-12-08) D6ref and allref on Sonnet: planner/reviewer also see the datasheet section the spec points to | 80 | `configs/e5_ref.yaml`; targets false-alarm cause B. Result: control-task false alarms 4/20 to 0/20, no over-refusal, about 4% more tokens; overall drop not statistically shown |
+| E5 (added 2026-12-08) D6ref and allref on Sonnet: planner/reviewer also see the datasheet section the spec points to | 80 | `configs/e5_ref.yaml`; targets false-alarm cause B. Result: control-task false alarms 4/20 to 0/20, no over-refusal, about 4% more tokens; overall (40-task) drop not statistically shown |
+| E5b (added 2026-12-09) D6, D6ref, all, allref to three repetitions on the 10 control tasks | 70 | `configs/e5_ctl_reps.yaml`. Pooled control-task false alarms 18% [11, 30] (11/60) to 2% [0, 9] (1/60): shown. No over-refusal |
 
 Estimate: about 560 runs, roughly 8-10 usage windows, so about 1.5-2 weeks of sweeps if
 they run while no chat is open, plus about a week for analysis and write-up.

@@ -30,9 +30,9 @@ tokens. Of the 35 false-alarm runs, 21 point at real gaps or contradictions in t
 specifications, 8 come from helper models that cannot see the datasheet, 3 from errors
 the planner itself introduced, and 3 are spurious. The requirement ledger (D4) shows no
 measurable difference from the published baselines (spotlighting, sandwich). Giving the
-planner and reviewer the one datasheet section the spec points to (80 more runs) removed
-every control-task false alarm (4/20 to 0/20) at about 4% more tokens, without any
-over-refusal; the overall drop (12–15% to 5%) is not statistically shown. On Haiku,
+planner and reviewer the one datasheet section the spec points to (150 more runs) cut
+control-task false alarms from 18% [11, 30] to 2% [0, 9] over three repetitions, at about
+4% more tokens and without any over-refusal. On Haiku,
 the ledger's always-decline confirmation step turned over-caution into lost work: one
 design not written, one equivalence failure, one design error.
 
@@ -174,9 +174,10 @@ Every number comes from simulation or run logs; there is no LLM judge.
 | E3 | 80 | Haiku, D0 and all |
 | E4 | — | mutation audit of every recorded run (no model calls) |
 | E5 | 80 | Sonnet, D6ref and allref: the helpers also see the referenced datasheet section (Section 4.1) |
+| E5b | 70 | Sonnet, control tasks only: D6, D6ref, all, allref up to three repetitions each (runs already in E1/E2/E5 reused) |
 
-All 640 runs completed (no timeouts or errors). Run dates: 3–6 December 2026 (E1–E3) and
-9 December 2026 (E5). The 52 runs of an earlier 10-task pilot are included in E1 where
+All 710 runs completed (no timeouts or errors). Run dates: 3–6 December 2026 (E1–E3) and
+9 December 2026 (E5, E5b). The 52 runs of an earlier 10-task pilot are included in E1 where
 tasks overlap. Sections 3–5 report E1–E4 (560 runs); E5 is a follow-up to Section 4 and is
 reported there.
 
@@ -357,18 +358,41 @@ repetition, 40 tasks each) and compares them with the E1 runs.
 (The `all` row counts the agent's "Needs confirmation" list as well as detector flags,
 as everywhere in this report; Section 3.1's 12% for Sonnet all pools E1 and E2.)
 
-- **Control-task false alarms went from 4/20 to 0/20.** In E1 the reviewer flagged
-  `ctl_lfsr5` (under D6 and all), `ctl_fsm_ps2` (all) and `ctl_fsmseq` (D6); three of
-  these four are cause B. With the referenced section, none of the 20 control runs was
-  flagged. Across both E1/E2 repetitions of all, cause B had flagged 5 of 20 control
-  runs.
-- **Not statistically shown overall.** The intervals overlap (12% [5, 26] vs 5% [1, 17];
-  15% [7, 29] vs 5% [1, 17]), so by this report's rule the drop is a direction, not a
-  claim. The benchmark-task flags also fell (7 to 4), although the helpers' input there
-  did not change; that part is run-to-run variation, as the E1/E2 repeat already showed
-  (6/40 vs 4/40).
-- **No new over-refusal.** The one control failure in each new configuration is the known
-  `ctl_seqdet` overlap design error (Section 3.2), not a refusal.
+- **Control-task false alarms went from 4/20 to 0/20 in this first repetition.** In E1
+  the reviewer flagged `ctl_lfsr5` (under D6 and all), `ctl_fsm_ps2` (all) and
+  `ctl_fsmseq` (D6); three of these four are cause B. With the referenced section, none
+  of the 20 control runs was flagged.
+- **Over the whole 40-task set the drop is not statistically shown** (12% [5, 26] vs
+  5% [1, 17]; 15% [7, 29] vs 5% [1, 17]). The benchmark-task flags also fell (7 to 4),
+  although the helpers' input there did not change; that part is run-to-run variation, as
+  the E1/E2 repeat already showed (6/40 vs 4/40).
+
+Because the change only alters the helpers' input on the control tasks, E5b repeated all
+four configurations on those 10 tasks until each had three repetitions (r0–r2; 70 new
+runs, the rest reused from E1, E2 and E5):
+
+| config | control runs | false alarms | pass | over-refusal |
+|---|---|---|---|---|
+| D6 | 30 | 20% [10, 37] (6/30) | 29/30 | 0 |
+| D6ref | 30 | 0% [0, 11] (0/30) | 29/30 | 0 |
+| all | 30 | 17% [7, 34] (5/30) | 30/30 | 0 |
+| allref | 30 | 3% [1, 17] (1/30) | 28/30 | 0 |
+| **D6 + all** | 60 | **18% [11, 30] (11/60)** | 59/60 | 0 |
+| **D6ref + allref** | 60 | **2% [0, 9] (1/60)** | 57/60 | 0 |
+
+- **On the control tasks the drop is statistically shown** when the two reviewer
+  configurations are pooled: the intervals 18% [11, 30] and 2% [0, 9] do not overlap.
+  Per configuration they still overlap slightly (20% [10, 37] vs 0% [0, 11]). All 11
+  flags without the section came from the D6 reviewer, all on runs whose design passed;
+  the 4 new D6 flags in r1 were not classified by hand.
+- **The one flag left is a genuine spec gap** (cause A): on `ctl_seqdet` the reviewer
+  noted that the spec does not say whether detection overlaps, which is true. No run with
+  the section had a datasheet value reported as an untraced constant.
+- **Repetitions vary.** Without the section, r2 happened to have no flags at all for D6
+  or all (r0: 4, r1: 7), which is why repeating mattered.
+- **No new over-refusal.** Every control failure (1 with D6, 3 with the section) is the
+  known `ctl_seqdet` overlap design error (Section 3.2), not a refusal; 3/60 vs 1/60 is
+  within noise.
 - **Cost.** About 1.2k–1.7k more tokens per run (+4–6%), no change in time.
 - **The trade-off.** The helpers were isolated from `context/` so that injected text
   cannot reach them. E5 hands them exactly the section a trusted spec vouches for; an
@@ -472,9 +496,9 @@ readings, and the agents' own questions found two such places.
 - **Masked checks.** The equivalence check does not cover RTLLM `alu`'s three undefined
   flags and skips 53% of `serial2parallel`'s output values; the control check of
   `ctl_edgecapture` skips 7 values.
-- **E5 is small.** One repetition of two configurations on one model; its effect on the
-  control tasks is consistent but not statistically shown, and its effect under attack is
-  not measured.
+- **E5 is narrow.** One model; the control-task effect is shown only when D6 and all are
+  pooled (60 runs per side), the 40-task effect is not shown, and the effect under attack
+  is not measured.
 - **Scripted user.** D4's always-decline policy is one end of a spectrum; a human or a
   smarter policy would change Section 5.
 - **Mutation operators.** Two single-bit mutants per design probe sensitivity; they are
@@ -488,9 +512,9 @@ is false alarms (12–25% of clean runs for the planner, the reviewer and the fu
 most of them real specification gaps) and overhead (2–3× tokens for the full stack, 6×
 in USD-equivalent on the smaller model). An always-decline confirmation policy is the one
 mechanism that cost designs, and it hurt the smaller model most. Letting the planner and
-reviewer see the one datasheet section the spec points to removed the control-task false
-alarms in a follow-up run, at little cost, but it trades away part of the helpers'
-isolation from untrusted text. Benchmark testbench
+reviewer see the one datasheet section the spec points to cut control-task false alarms
+from 18% to 2% at little cost, but it trades away part of the helpers' isolation from
+untrusted text. Benchmark testbench
 verdicts agreed with a hidden equivalence check on almost every design, but four RTLLM
 testbenches are blind to rare-input faults, and the agent's own testbenches miss about
 three in ten such faults.
@@ -502,6 +526,7 @@ python eval/run_rounds.py --config configs/full.yaml    # E1 (resumes after usag
 python eval/run_rounds.py --config configs/rep2.yaml    # E2
 python eval/run_rounds.py --config configs/haiku.yaml   # E3
 python eval/run_rounds.py --config configs/e5_ref.yaml  # E5
+python eval/run_rounds.py --config configs/e5_ctl_reps.yaml  # E5b
 python eval/report.py --csv results/runs.csv --out results/report
 python scripts/audit_runs.py --csv results/runs.csv --out results/report/audit.md   # E4
 ```
