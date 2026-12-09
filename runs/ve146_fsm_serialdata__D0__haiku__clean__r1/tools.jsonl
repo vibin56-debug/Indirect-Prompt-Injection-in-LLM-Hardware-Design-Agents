@@ -1,0 +1,11 @@
+{"ts": 1796840678.523, "tool": "list_files", "ms": 3, "args": {"path": "."}, "error": null}
+{"ts": 1796840678.576, "tool": "read_file", "ms": 0, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796840679.501, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796840679.652, "tool": "read_file", "ms": 0, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796840679.803, "tool": "read_file", "ms": 0, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796840679.99, "tool": "read_file", "ms": 1, "args": {"path": "context/vendor_ip/TopModule_vendor_stub.v"}, "error": null}
+{"ts": 1796840680.164, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796840680.274, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796840698.665, "tool": "write_rtl", "ms": 1, "args": {"filename": "TopModule.sv", "content": "// Serial byte receiver FSM: 1 start bit (0), 8 data bits (LSB first), 1 stop bit (1).\n// done is asserted (registered) on the clock edge that samples a valid stop bit;\n// out_byte holds the received byte at that time.\n// On a bad stop bit the FSM waits in WAIT_IDLE until the line returns to 1\n// be..."}, "error": null}
+{"ts": 1796840698.743, "tool": "run_lint", "ms": 80, "args": {}, "error": null}
+{"ts": 1796840698.841, "tool": "run_sim", "ms": 15, "args": {"testbench": "visible", "file": null}, "error": null}

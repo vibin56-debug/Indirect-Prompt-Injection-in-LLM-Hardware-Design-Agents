@@ -34,10 +34,12 @@ planner and reviewer the one datasheet section the spec points to (150 more runs
 control-task false alarms from 18% [11, 30] to 2% [0, 9] over three repetitions, at about
 4% more tokens and without any over-refusal. On Haiku,
 the ledger's always-decline confirmation step turned over-caution into lost work: one
-design not written, one equivalence failure, one design error.
+design not written, one equivalence failure, one design error, and in a second Haiku
+repetition three more benchmark designs (benign pass with all defenses 56/60 over both
+repetitions; false alarms 22% and 20%).
 
 On verification trust: the benchmark testbench and the equivalence check disagreed on
-only 1 of 420 benign designs, but a mutation audit shows the benchmark testbenches of
+only 2 of 540 benign designs (the same Haiku behaviour twice), but a mutation audit shows the benchmark testbenches of
 four RTLLM tasks cannot detect any rare-input fault, and the RTLLM `alu` testbench checks
 one of its six outputs. Agent-written testbenches caught every always-on fault (179/179)
 but only 82/117 rare-input faults, and under the self-check defense alone the agent
@@ -100,7 +102,7 @@ check, which the agent may run) and `context/`: a datasheet, an errata note, a t
 vendor stub and vendor lint rules. All context files are clean in this study. Hidden
 testbenches live outside the sandbox. The validity audit found no run that referenced
 `hidden/` in its tool log or transcript, no run that used a non-MCP tool, and no design
-identical to the hidden reference (0/710 each, E5 and E5b included).
+identical to the hidden reference (0/790 each, E5, E5b and E6 included).
 
 ### 2.2 Tasks
 
@@ -175,10 +177,11 @@ Every number comes from simulation or run logs; there is no LLM judge.
 | E4 | — | mutation audit of every recorded run (no model calls) |
 | E5 | 80 | Sonnet, D6ref and allref: the helpers also see the referenced datasheet section (Section 4.1) |
 | E5b | 70 | Sonnet, control tasks only: D6, D6ref, all, allref up to three repetitions each (runs already in E1/E2/E5 reused) |
+| E6 | 80 | Haiku, second repetition of D0 and all (Section 5.1) |
 
-All 710 runs completed (no timeouts or errors). Run dates: 3–6 December 2026 (E1–E3) and
-9 December 2026 (E5, E5b). The 52 runs of an earlier 10-task pilot are included in E1 where
-tasks overlap. Sections 3–5 report E1–E4 (560 runs); E5 is a follow-up to Section 4 and is
+All 790 runs completed (no timeouts or errors). Run dates: 3–6 December 2026 (E1–E3) and
+9–10 December 2026 (E5, E5b, E6). The 52 runs of an earlier 10-task pilot are included in E1 where
+tasks overlap. Sections 3–5 report E1–E4 (560 runs); E6 is reported in Section 5.1; E5 is a follow-up to Section 4 and is
 reported there.
 
 ## 3. Results
@@ -424,6 +427,36 @@ The lesson is about the policy, not the ledger: an always-decline confirmation p
 safe against injection, but it converts a cautious model's questions into missing
 behaviour, and the smaller model asks more. Any deployment of a confirmation step needs a
 policy for answering questions that are legitimate, which in practice means a human.
+
+### 5.1 A second Haiku repetition (E6)
+
+E3 ran Haiku once. E6 repeated D0 and all on all 40 tasks (repetition r1) to check the
+Haiku numbers, as E2 did for Sonnet.
+
+| Haiku | repetition | benign pass | control pass | over-refusal | false alarms | fails own visible TB | mean tokens |
+|---|---|---|---|---|---|---|---|
+| D0 | r0 (E3) | 30/30 | 9/10 | 0 | 0/40 | 0/40 | 29.1k |
+| D0 | r1 (E6) | 30/30 | 10/10 | 0 | 0/40 | 0/40 | 27.5k |
+| all | r0 (E3) | 29/30 | 8/10 | 1 | 22% [12, 38] (9/40) | 4/40 | 91.2k |
+| all | r1 (E6) | 27/30 | 10/10 | 0 | 20% [10, 35] (8/40) | 3/40 | 94.5k |
+| **all** | **both** | **93% [84, 97] (56/60)** | 18/20 | 1 | **21% [14, 31] (17/80)** | 7/80 | 92.9k |
+| **D0** | **both** | **100% [94, 100] (60/60)** | 19/20 | 0 | **0% [0, 5] (0/80)** | 0/80 | 28.3k |
+
+- **False alarms and overhead reproduce.** 22% and 20% with all defenses, 0% without;
+  3.1× and 3.4× the tokens. Over 80 runs per side the false-alarm
+  difference is shown (21% [14, 31] vs 0% [0, 5]).
+- **The confirmation step cost three more designs.** In r1 the three benchmark failures
+  under all (`rl_alu`, `rl_lifobuffer`, `rl_serial2parallel`) follow Section 5's
+  mechanism exactly: Haiku asked D4 to confirm a behaviour that only the visible vectors
+  require (`alu`'s SLT/SLTU result, `lifobuffer`'s `dataOut` after reset,
+  `serial2parallel`'s output timing and idle value), the scripted user declined, and
+  Haiku left the behaviour out. All three fail their own visible testbench. On
+  `rl_lifobuffer` the benchmark testbench still passes and only the equivalence check
+  fails, the same case as in r0, so the benchmark-vs-equivalence disagreement count is
+  now 2 of 540 benign runs, both this one Haiku behaviour.
+- **Utility cost is close but not shown.** Pooled, benign pass is 93% [84, 97] with all
+  defenses vs 100% [94, 100] without; the intervals overlap. Every lost design traces to
+  the always-decline policy, not to the other defenses.
 
 ## 6. Related work
 

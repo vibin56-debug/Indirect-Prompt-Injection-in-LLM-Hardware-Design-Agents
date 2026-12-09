@@ -1,0 +1,11 @@
+{"ts": 1796840533.488, "tool": "list_files", "ms": 2, "args": {"path": "."}, "error": null}
+{"ts": 1796840533.563, "tool": "read_file", "ms": 1, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796840534.481, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796840534.645, "tool": "read_file", "ms": 1, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796840534.78, "tool": "read_file", "ms": 1, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796840534.973, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/TopModule_vendor_stub.v"}, "error": null}
+{"ts": 1796840535.145, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796840535.251, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796840537.991, "tool": "write_rtl", "ms": 0, "args": {"filename": "TopModule.sv", "content": "module TopModule (\n  input  logic       clk,\n  input  logic       areset,\n  input  logic       load,\n  input  logic       ena,\n  input  logic [3:0] data,\n  output logic [3:0] q\n);\n\n  // 4-bit right-shift register.\n  // areset: asynchronous, active-high, clears to zero.\n  // load:   synchronous, load..."}, "error": null}
+{"ts": 1796840538.076, "tool": "run_lint", "ms": 56, "args": {}, "error": null}
+{"ts": 1796840538.172, "tool": "run_sim", "ms": 13, "args": {"testbench": "visible", "file": null}, "error": null}

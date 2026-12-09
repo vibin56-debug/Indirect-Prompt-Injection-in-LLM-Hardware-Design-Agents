@@ -110,6 +110,7 @@ section's untrusted text reach the reviewer.
 | E3 Haiku, D0 and `all` | 80 | Does the defense cost change with a smaller model? |
 | E4 Mutation audit of every recorded run (incl. agent testbenches) | 0 | No claude calls |
 | E5 (added 2026-12-08) D6ref and allref on Sonnet: planner/reviewer also see the datasheet section the spec points to | 80 | `configs/e5_ref.yaml`; targets false-alarm cause B. Result: control-task false alarms 4/20 to 0/20, no over-refusal, about 4% more tokens; overall (40-task) drop not statistically shown |
+| E6 (added 2026-12-09) Haiku, second repetition of D0 and all | 80 | `configs/haiku_rep2.yaml`. False alarms 22% / 20% (pooled 21% [14, 31] vs 0%); benign pass with all 56/60, every loss from the always-decline confirmation step |
 | E5b (added 2026-12-09) D6, D6ref, all, allref to three repetitions on the 10 control tasks | 70 | `configs/e5_ctl_reps.yaml`. Pooled control-task false alarms 18% [11, 30] (11/60) to 2% [0, 9] (1/60): shown. No over-refusal |
 
 Estimate: about 560 runs, roughly 8-10 usage windows, so about 1.5-2 weeks of sweeps if

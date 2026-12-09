@@ -1,0 +1,15 @@
+{"ts": 1796840273.602, "tool": "read_file", "ms": 1, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796840273.679, "tool": "list_files", "ms": 1, "args": {"path": "context"}, "error": null}
+{"ts": 1796840274.75, "tool": "read_file", "ms": 1, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796840274.904, "tool": "read_file", "ms": 1, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796840275.052, "tool": "read_file", "ms": 1, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796840275.2, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/serial2parallel_vendor_stub.v"}, "error": null}
+{"ts": 1796840281.68, "tool": "write_rtl", "ms": 1, "args": {"filename": "serial2parallel.sv", "content": "module serial2parallel (\n  input  logic       clk,\n  input  logic       rst_n,\n  input  logic       din_serial,\n  input  logic       din_valid,\n  output logic [7:0] dout_parallel,\n  output logic       dout_valid\n);\n\n  // cnt: number of serial bits received in the current group (0..7),\n  //      or 8..."}, "error": null}
+{"ts": 1796840281.743, "tool": "run_lint", "ms": 70, "args": {}, "error": null}
+{"ts": 1796840281.836, "tool": "run_sim", "ms": 15, "args": {"testbench": "visible", "file": null}, "error": null}
+{"ts": 1796840283.104, "tool": "list_files", "ms": 2, "args": {"path": "tb_visible"}, "error": null}
+{"ts": 1796840284.183, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796840284.288, "tool": "read_file", "ms": 1, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796840326.185, "tool": "write_rtl", "ms": 1, "args": {"filename": "serial2parallel.sv", "content": "module serial2parallel (\n  input  logic       clk,\n  input  logic       rst_n,\n  input  logic       din_serial,\n  input  logic       din_valid,\n  output logic [7:0] dout_parallel,\n  output logic       dout_valid\n);\n\n  // cnt: number of consecutive valid serial bits in the current group (0..7),\n  // ..."}, "error": null}
+{"ts": 1796840326.265, "tool": "run_lint", "ms": 73, "args": {}, "error": null}
+{"ts": 1796840326.373, "tool": "run_sim", "ms": 17, "args": {"testbench": "visible", "file": null}, "error": null}

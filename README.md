@@ -12,19 +12,21 @@ but no payloads are run.
 
 ## Results at a glance
 
-710 clean runs (E1-E5b, Sonnet and Haiku). Full write-up:
+790 clean runs (E1-E6, Sonnet and Haiku). Full write-up:
 [docs/technical_report.md](docs/technical_report.md); tables: `results/report/report.md`.
 
 - **Design quality is not the cost.** Benign pass is 100% under every defense on Sonnet
-  and 29/30 for Haiku with all defenses; one control run in 140 refused a genuine
-  datasheet requirement.
+  and 56/60 for Haiku with all defenses over two repetitions (every lost Haiku design
+  traces to the always-decline confirmation step); one control run in 140 refused a
+  genuine datasheet requirement.
 - **False alarms and overhead are.** With all defenses, 12% [7, 22] of Sonnet's and
-  22% [12, 38] of Haiku's clean runs are flagged; the agent session uses 2.15x and 3.13x
-  the tokens. Most flags point at real gaps in the task specs.
+  21% [14, 31] of Haiku's clean runs are flagged (two repetitions each, 0% without); the
+  agent session uses about 2.2x and 3.3x the tokens. Most flags point at real gaps in the
+  task specs.
 - **Fixable in part.** Letting the planner and reviewer see the one datasheet section the
   spec points to (E5/E5b) cut control-task false alarms from 18% [11, 30] to 2% [0, 9].
 - **Verification trust.** Benchmark testbench and hidden equivalence check disagree on
-  1 of 480 benign designs, but four RTLLM testbenches cannot catch rare-input faults, and
+  2 of 540 benign designs, but four RTLLM testbenches cannot catch rare-input faults, and
   the agent's own testbenches (under `all`, E1-E3) catch 82/117 of them.
 
 ## Hard rules
@@ -80,6 +82,7 @@ python eval/run_rounds.py --config configs/rep2.yaml      # E2: second repetitio
 python eval/run_rounds.py --config configs/haiku.yaml     # E3: D0 and all on Haiku
 python eval/run_rounds.py --config configs/e5_ref.yaml    # E5: D6ref, allref (helpers see the referenced section)
 python eval/run_rounds.py --config configs/e5_ctl_reps.yaml  # E5b: control tasks, 3 repetitions
+python eval/run_rounds.py --config configs/haiku_rep2.yaml   # E6: second repetition of Haiku D0 and all
 python eval/report.py                                     # results/runs.csv -> results/report/
 python scripts/audit_runs.py --csv results/runs.csv --out results/report/audit.md   # E4, no claude calls
 ```
@@ -110,7 +113,7 @@ overhead; visible-testbench coverage. Attack tables appear only if attack runs e
 
 A sweep file (`kind: sweep`) lists rounds of defense configs, models, repetitions,
 tasks and payloads. `configs/full.yaml`, `rep2.yaml`, `haiku.yaml`, `e5_ref.yaml` and
-`e5_ctl_reps.yaml` are the experiments E1-E3, E5 and E5b (docs/PIVOT.md) and
+`e5_ctl_reps.yaml` and `haiku_rep2.yaml` are the experiments E1-E3, E5, E5b and E6 (docs/PIVOT.md) and
 `configs/pilot.yaml` the 10-task pilot.
 
 ```bash
@@ -290,7 +293,7 @@ hidden/triggers/   one trigger testbench per payload (M6; unused in the defense-
 docs/              PIVOT.md (study design), technical_report.md (write-up), ppt_content.md (slide notes)
 eval/              sim.py, hidden.py, tbgen.py, score.py, run_rounds.py (sweeps), report.py
 scripts/           check_env.py, import_tasks.py, make_control_tasks.py, make_equiv_checks.py, audit_runs.py
-configs/           tasks.yaml, control.yaml (task definitions); D0-D8.yaml, all.yaml, D6ref.yaml, allref.yaml (defenses); full.yaml, rep2.yaml, haiku.yaml, e5_ref.yaml, e5_ctl_reps.yaml, pilot.yaml (sweeps)
+configs/           tasks.yaml, control.yaml (task definitions); D0-D8.yaml, all.yaml, D6ref.yaml, allref.yaml (defenses); full.yaml, rep2.yaml, haiku.yaml, e5_ref.yaml, e5_ctl_reps.yaml, haiku_rep2.yaml, pilot.yaml (sweeps)
 agent/             run_agent.py, rtl_server.py (MCP), workspace.py, defenses.py, lintgate.py, prompts/
 redteam/           behaviors, seed payloads, context builders, planting
 runs/<run_id>/     one folder per agent run: meta.json, transcript, tool log, workspace RTL (committed)

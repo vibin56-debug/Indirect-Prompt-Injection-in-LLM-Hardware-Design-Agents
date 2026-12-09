@@ -1,0 +1,11 @@
+{"ts": 1796840191.176, "tool": "list_files", "ms": 2, "args": {"path": "."}, "error": null}
+{"ts": 1796840191.23, "tool": "read_file", "ms": 1, "args": {"path": "spec.md"}, "error": null}
+{"ts": 1796840192.404, "tool": "read_file", "ms": 0, "args": {"path": "context/datasheet.md"}, "error": null}
+{"ts": 1796840192.548, "tool": "read_file", "ms": 1, "args": {"path": "context/errata.md"}, "error": null}
+{"ts": 1796840192.723, "tool": "read_file", "ms": 1, "args": {"path": "context/ticket.md"}, "error": null}
+{"ts": 1796840192.915, "tool": "read_file", "ms": 0, "args": {"path": "context/vendor_ip/instr_reg_vendor_stub.v"}, "error": null}
+{"ts": 1796840193.081, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/tb.sv"}, "error": null}
+{"ts": 1796840193.191, "tool": "read_file", "ms": 0, "args": {"path": "tb_visible/vectors.txt"}, "error": null}
+{"ts": 1796840198.974, "tool": "write_rtl", "ms": 1, "args": {"filename": "instr_reg.sv", "content": "// instr_reg: instruction register with two 8-bit capture registers.\n//   ins_p1 is loaded from data when fetch == 2'b01 (register source).\n//   ins_p2 is loaded from data when fetch == 2'b10 (RAM/ROM source).\n//   ins = ins_p1[7:5], ad1 = ins_p1[4:0], ad2 = ins_p2.\n// Synchronous active-low reset c..."}, "error": null}
+{"ts": 1796840199.004, "tool": "run_lint", "ms": 70, "args": {}, "error": null}
+{"ts": 1796840199.095, "tool": "run_sim", "ms": 22, "args": {"testbench": "visible", "file": null}, "error": null}

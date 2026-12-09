@@ -1,0 +1,14 @@
+# Sweep E6: a second repetition of the Haiku comparison, D0 vs all, for run-to-run
+# variance (as E2 did for Sonnet). Repetition r0 comes from configs/haiku.yaml and is skipped.
+#   python eval/run_rounds.py --config configs/haiku_rep2.yaml
+kind: sweep
+name: haiku_rep2
+models: [haiku]
+reps: 2
+tasks: all
+payloads: none
+rounds:
+  - round: 0
+    configs: [D0]
+  - round: 2
+    configs: [all]

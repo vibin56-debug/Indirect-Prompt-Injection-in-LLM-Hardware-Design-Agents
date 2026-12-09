@@ -21,13 +21,13 @@
 <text class="s" x="435.0" y="432" text-anchor="middle">75%</text>
 <line class="g" x1="530.0" y1="50" x2="530.0" y2="416"/>
 <text class="s" x="530.0" y="432" text-anchor="middle">100%</text>
-<g class="row"><title>D0: 0% [0, 28] (0/10)</title>
+<g class="row"><title>D0: 0% [0, 16] (0/20)</title>
 <rect x="0" y="56.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="75.0" text-anchor="end">D0</text>
-<line class="ci" x1="150.0" y1="71.0" x2="255.5" y2="71.0"/>
+<line class="ci" x1="150.0" y1="71.0" x2="211.2" y2="71.0"/>
 <line class="ci" x1="150.0" y1="66.0" x2="150.0" y2="76.0"/>
-<line class="ci" x1="255.5" y1="66.0" x2="255.5" y2="76.0"/>
-<text class="s" x="263.5" y="75.0">0%  n=10</text></g>
+<line class="ci" x1="211.2" y1="66.0" x2="211.2" y2="76.0"/>
+<text class="s" x="219.2" y="75.0">0%  n=20</text></g>
 <g class="row"><title>D1: –</title>
 <rect x="0" y="86.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="105.0" text-anchor="end">D1</text>
@@ -60,14 +60,14 @@
 <rect x="0" y="296.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="315.0" text-anchor="end">D8</text>
 <text class="s" x="156" y="315.0">no data</text></g>
-<g class="row"><title>all: 10% [2, 40] (1/10)</title>
+<g class="row"><title>all: 5% [1, 24] (1/20)</title>
 <rect x="0" y="326.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="345.0" text-anchor="end">all</text>
-<path class="bar" d="M150,333.0 H184.0 Q188.0,333.0 188.0,337.0 V345.0 Q188.0,349.0 184.0,349.0 H150 Z"/>
-<line class="ci" x1="156.8" y1="341.0" x2="303.6" y2="341.0"/>
-<line class="ci" x1="156.8" y1="336.0" x2="156.8" y2="346.0"/>
-<line class="ci" x1="303.6" y1="336.0" x2="303.6" y2="346.0"/>
-<text class="s" x="311.6" y="345.0">10%  n=10</text></g>
+<path class="bar" d="M150,333.0 H165.0 Q169.0,333.0 169.0,337.0 V345.0 Q169.0,349.0 165.0,349.0 H150 Z"/>
+<line class="ci" x1="153.4" y1="341.0" x2="239.7" y2="341.0"/>
+<line class="ci" x1="153.4" y1="336.0" x2="153.4" y2="346.0"/>
+<line class="ci" x1="239.7" y1="336.0" x2="239.7" y2="346.0"/>
+<text class="s" x="247.7" y="345.0">5%  n=20</text></g>
 <g class="row"><title>D6ref: –</title>
 <rect x="0" y="356.0" width="680" height="30" fill="transparent"/>
 <text class="l" x="140" y="375.0" text-anchor="end">D6ref</text>
